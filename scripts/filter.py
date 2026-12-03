@@ -18,8 +18,10 @@ from typing import Optional
 EXCLUDE_TITLE_RE = re.compile(
     r"(?:#shorts"
     r"|\b(?:training|entrenamiento|press|interview|entrevista|directo|live"
-    r"|preview|previa|vlog)\b"
-    r"|\brueda\s+de\s+prensa\b)",
+    r"|preview|previa|vlog|femenino|madrileño|legends|juvenil)\b"
+    r"|\brueda\s+de\s+prensa\b"
+    r"|\bliga\s*f\b"
+    r"|\b(?:1ª|primera)\s*rfef\b)",
     re.IGNORECASE,
 )
 EXCLUDE_URL_RE = re.compile(r"/shorts/", re.IGNORECASE)

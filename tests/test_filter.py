@@ -39,6 +39,10 @@ def test_highlights_pass(title):
         "LIVE: Atlético de Madrid vs Sevilla",
         "DIRECTO | Atlético de Madrid vs Sevilla",
         "Goal of the day #shorts HIGHLIGHTS",
+        "VLOG | Atlético de Madrid 2-0 Viking | Beat the Viking!",
+        "Eibar 1-3 Atlético de Madrid Femenino | HIGHLIGHTS - Liga F, MD12",
+        "Ibiza 3-0 Atlético Madrileño | HIGHLIGHTS, 26/27 1ªRFEF - MD14",
+        "Club América 1-3 Atlético de Madrid Legends | HIGHLIGHTS",
     ],
 )
 def test_non_highlights_blocked(title):
