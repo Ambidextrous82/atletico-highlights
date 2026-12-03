@@ -1,0 +1,85 @@
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+
+from filter import classify, extract_competition, extract_score, is_highlight  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Atlético de Madrid vs Real Madrid | LaLiga",
+        "Atlético de Madrid vs. Real Madrid",
+        "ATLETICO VS BARCELONA",
+        "Elche 2-3 Atlético de Madrid | HIGHLIGHTS",
+        "Atlético de Madrid 1 - 0 Sevilla",
+        "Resumen del partido: Atlético de Madrid - Getafe",
+        "Atlético de Madrid HIGHLIGHTS | Copa del Rey",
+        "Atlético de Madrid vs Inter | UEFA Champions League",
+    ],
+)
+def test_highlights_pass(title):
+    assert is_highlight(title, "https://www.youtube.com/watch?v=abc")
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Atlético de Madrid vs Real Madrid | PREVIEW",
+        "Previa: Atlético de Madrid vs Girona",
+        "Atlético de Madrid vs Girona - Rueda de prensa de Simeone",
+        "Press conference | Atlético de Madrid vs Girona",
+        "Simeone interview before Atlético vs Girona",
+        "Entrevista a Griezmann tras el 3-1",
+        "Entrenamiento previo al Atlético vs Sevilla",
+        "Training session ahead of Atlético vs Sevilla",
+        "LIVE: Atlético de Madrid vs Sevilla",
+        "DIRECTO | Atlético de Madrid vs Sevilla",
+        "Goal of the day #shorts HIGHLIGHTS",
+    ],
+)
+def test_non_highlights_blocked(title):
+    assert not is_highlight(title, "https://www.youtube.com/watch?v=abc")
+
+
+def test_shorts_url_blocked():
+    assert not is_highlight("Atlético vs Sevilla 2-1 HIGHLIGHTS", "https://www.youtube.com/shorts/abc")
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Welcome to the new season 2025-26",
+        "Behind the scenes at the Metropolitano",
+        "Player of the month",
+        "ALIVE and well: express yourself",  # LIVE/PRESS must not match inside words (and no include hit)
+        "vsomething else",
+    ],
+)
+def test_irrelevant_titles_not_highlights(title):
+    assert not is_highlight(title)
+
+
+def test_word_boundary_does_not_exclude():
+    # EXPRESS contains PRESS, ALIVE contains LIVE: must not be excluded
+    assert is_highlight("Express recap: Atlético 2-0 Alavés HIGHLIGHTS")
+    assert is_highlight("Alive in Europe: Atlético vs Leverkusen")
+
+
+def test_extraction():
+    assert extract_score("Elche 2 - 3 Atlético de Madrid | HIGHLIGHTS") == "2-3"
+    assert extract_score("LaLiga 2025-26 preview") is None
+    assert extract_competition("Atlético vs Inter | UCL") == "UCL"
+    assert extract_competition("Atlético vs Inter | UEFA Champions League") == "UCL"
+    assert extract_competition("Atlético vs Girona | LALIGA EA SPORTS") == "LaLiga"
+    assert extract_competition("Atlético vs Girona | Copa del Rey") == "Copa del Rey"
+    assert extract_competition("Atlético vs Girona") is None
+
+
+def test_classify_result():
+    c = classify("Elche 2-3 Atlético de Madrid | LaLiga HIGHLIGHTS", "https://www.youtube.com/watch?v=x")
+    assert c.is_highlight and c.competition == "LaLiga" and c.score_badge == "2-3"
+    assert not classify("Training", "").is_highlight

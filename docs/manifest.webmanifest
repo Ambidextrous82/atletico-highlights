@@ -1,0 +1,15 @@
+{
+  "name": "Atleti Highlights",
+  "short_name": "Atleti Highlights",
+  "description": "Atlético de Madrid official match highlights, linked straight to YouTube.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#272E61",
+  "background_color": "#0B0E1E",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

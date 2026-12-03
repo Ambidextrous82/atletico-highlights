@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Atleti Highlights</title>
+  <meta name="description" content="아틀레티코 마드리드 공식 채널 신규 경기 하이라이트 링크 모음">
+  <meta name="theme-color" content="#272E61">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Atleti Highlights">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <span class="brand__stripes" aria-hidden="true"></span>
+        <h1 class="brand__title">Atleti Highlights</h1>
+      </div>
+      <div class="status" aria-live="polite">
+        <span class="chip"><span class="chip__label">마지막 체크</span> <span id="last-checked">불러오는 중…</span></span>
+        <span class="chip"><span class="chip__label">다음 예정 체크</span> <span id="next-check">–</span></span>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="테마 전환">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="install-banner" class="install-banner" hidden>
+    <span id="install-text">홈 화면에 추가하면 앱처럼 열 수 있어요.</span>
+    <button id="install-close" class="icon-btn" type="button" aria-label="안내 닫기">✕</button>
+  </div>
+
+  <main class="container">
+    <section id="grid" class="grid" aria-label="하이라이트 목록"></section>
+
+    <section id="empty" class="empty" hidden>
+      <div class="empty__icon" aria-hidden="true">⚽</div>
+      <h2>아직 새로 올라온 경기 하이라이트가 없습니다.</h2>
+      <p id="empty-desc"></p>
+      <a class="btn" href="https://www.youtube.com/@atleticodemadrid" target="_blank" rel="noopener noreferrer">공식 채널 바로가기 ↗</a>
+    </section>
+
+    <section id="error" class="empty" hidden>
+      <div class="empty__icon" aria-hidden="true">⚠️</div>
+      <h2>데이터를 불러오지 못했습니다.</h2>
+      <p>잠시 후 새로고침해 주세요.</p>
+    </section>
+  </main>
+
+  <footer class="footer">영상은 재생되지 않으며 YouTube 공식 채널로 연결됩니다.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
