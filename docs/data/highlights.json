@@ -1,9 +1,136 @@
 {
   "meta": {
     "channel_id": "UCuzKFwdh7z2GHcIOX_tXgxA",
-    "initialized_at": "2026-12-03T13:51:44Z",
-    "last_checked_at": "2026-12-03T13:51:44Z",
+    "initialized_at": "2026-11-03T00:00:00Z",
+    "last_checked_at": "2026-12-03T14:05:24Z",
     "elapsed_ms": 0
   },
-  "highlights": []
+  "highlights": [
+    {
+      "video_id": "Y95EIe-hl-4",
+      "title": "FC Barcelona 2-1 Atlético de Madrid | ⚽ J. David | HIGHLIGHTS, 26/27 LaLiga-MD23",
+      "url": "https://www.youtube.com/watch?v=Y95EIe-hl-4",
+      "thumbnail_url": "https://i.ytimg.com/vi/Y95EIe-hl-4/hqdefault.jpg",
+      "competition": "LaLiga",
+      "score_badge": "2-1",
+      "published_at": "2026-12-02T22:43:27Z"
+    },
+    {
+      "video_id": "GUdidQCDq1A",
+      "title": "Elche 2-3 Atlético de Madrid | ⚽ Grimaldo, Kang In & Julián Alvarez | HIGHLIGHTS, 26/27 LaLiga-MD14",
+      "url": "https://www.youtube.com/watch?v=GUdidQCDq1A",
+      "thumbnail_url": "https://i.ytimg.com/vi/GUdidQCDq1A/hqdefault.jpg",
+      "competition": "LaLiga",
+      "score_badge": "2-3",
+      "published_at": "2026-11-28T22:05:20Z"
+    },
+    {
+      "video_id": "qWq7VHSvq5k",
+      "title": "Ibiza 3-0 Atlético Madrileño | HIGHLIGHTS, 26/27 1ªRFEF - MD14",
+      "url": "https://www.youtube.com/watch?v=qWq7VHSvq5k",
+      "thumbnail_url": "https://i.ytimg.com/vi/qWq7VHSvq5k/hqdefault.jpg",
+      "competition": null,
+      "score_badge": "3-0",
+      "published_at": "2026-11-28T18:31:22Z"
+    },
+    {
+      "video_id": "OjYsmNi633w",
+      "title": "Atlético de Madrid 2-0 Viking | ⚽ Sørloth & Julián Alvarez | HIGHLIGHTS, UCL - MD5",
+      "url": "https://www.youtube.com/watch?v=OjYsmNi633w",
+      "thumbnail_url": "https://i.ytimg.com/vi/OjYsmNi633w/hqdefault.jpg",
+      "competition": "UCL",
+      "score_badge": "2-0",
+      "published_at": "2026-11-26T18:00:38Z"
+    },
+    {
+      "video_id": "UexQBOWojsU",
+      "title": "Getafe 0-3 Atlético de Madrid | ⚽ Álex Baena, Johnny & Grimaldo | HIGHLIGHTS, 2026/27 LaLiga - MD13",
+      "url": "https://www.youtube.com/watch?v=UexQBOWojsU",
+      "thumbnail_url": "https://i.ytimg.com/vi/UexQBOWojsU/hqdefault.jpg",
+      "competition": "LaLiga",
+      "score_badge": "0-3",
+      "published_at": "2026-11-22T22:10:13Z"
+    },
+    {
+      "video_id": "R-sqTvNOwbs",
+      "title": "Sant Andreu 1-2 Atlético Madrileño | ⚽ Romeo & Koke Mota | HIGHLIGHTS, 26/27 1ªRFEF - MD13",
+      "url": "https://www.youtube.com/watch?v=R-sqTvNOwbs",
+      "thumbnail_url": "https://i.ytimg.com/vi/R-sqTvNOwbs/hqdefault.jpg",
+      "competition": null,
+      "score_badge": "1-2",
+      "published_at": "2026-11-21T23:10:18Z"
+    },
+    {
+      "video_id": "LIGOZc4H4TA",
+      "title": "Eibar 1-3 Atlético de Madrid Femenino | ⚽ Jensen (2) & Kühl | HIGHLIGHTS -  26/27 Liga F, MD12",
+      "url": "https://www.youtube.com/watch?v=LIGOZc4H4TA",
+      "thumbnail_url": "https://i.ytimg.com/vi/LIGOZc4H4TA/hqdefault.jpg",
+      "competition": null,
+      "score_badge": "1-3",
+      "published_at": "2026-11-21T20:05:01Z"
+    },
+    {
+      "video_id": "EtbewyJzimE",
+      "title": "Club América 1-3 Atlético de Madrid Legends | ⚽ Raúl García, Villa & Mosquera (O.G.) | HIGHLIGHTS",
+      "url": "https://www.youtube.com/watch?v=EtbewyJzimE",
+      "thumbnail_url": "https://i.ytimg.com/vi/EtbewyJzimE/hqdefault.jpg",
+      "competition": null,
+      "score_badge": "1-3",
+      "published_at": "2026-11-16T20:15:34Z"
+    },
+    {
+      "video_id": "FDiszXcUYNs",
+      "title": "Sevilla 1-2 Atlético de Madrid Femenino | ⚽ Celia & R. Otermín | HIGHLIGHTS -  26/27 Liga F, MD11",
+      "url": "https://www.youtube.com/watch?v=FDiszXcUYNs",
+      "thumbnail_url": "https://i.ytimg.com/vi/FDiszXcUYNs/hqdefault.jpg",
+      "competition": null,
+      "score_badge": "1-2",
+      "published_at": "2026-11-15T19:20:19Z"
+    },
+    {
+      "video_id": "6i88M7MYFyA",
+      "title": "Atlético Madrileño 1-0 Teruel | ⚽ David García | HIGHLIGHTS, 26/27 1ªRFEF - MD12",
+      "url": "https://www.youtube.com/watch?v=6i88M7MYFyA",
+      "thumbnail_url": "https://i.ytimg.com/vi/6i88M7MYFyA/hqdefault.jpg",
+      "competition": null,
+      "score_badge": "1-0",
+      "published_at": "2026-11-15T14:40:17Z"
+    },
+    {
+      "video_id": "lLe9CmSDVGA",
+      "title": "Atlético de Madrid Femenino 3-0 Badalona | ⚽ Jensen, Calligaris & Kühl | HIGHLIGHTS -  26/27 Liga F",
+      "url": "https://www.youtube.com/watch?v=lLe9CmSDVGA",
+      "thumbnail_url": "https://i.ytimg.com/vi/lLe9CmSDVGA/hqdefault.jpg",
+      "competition": null,
+      "score_badge": "3-0",
+      "published_at": "2026-11-09T22:00:23Z"
+    },
+    {
+      "video_id": "S7rXZdvxdVY",
+      "title": "Atlético de Madrid 1-2 FC Barcelona | ⚽ Giuliano | HIGHLIGHTS, LaLiga - MD12",
+      "url": "https://www.youtube.com/watch?v=S7rXZdvxdVY",
+      "thumbnail_url": "https://i.ytimg.com/vi/S7rXZdvxdVY/hqdefault.jpg",
+      "competition": "LaLiga",
+      "score_badge": "1-2",
+      "published_at": "2026-11-08T22:18:24Z"
+    },
+    {
+      "video_id": "zpX5Ecw1ZMk",
+      "title": "CE Europa 3-2 Atlético Madrileño | ⚽ Domènech (2) | HIGHLIGHTS, 26/27 1ªRFEF - MD11",
+      "url": "https://www.youtube.com/watch?v=zpX5Ecw1ZMk",
+      "thumbnail_url": "https://i.ytimg.com/vi/zpX5Ecw1ZMk/hqdefault.jpg",
+      "competition": null,
+      "score_badge": "3-2",
+      "published_at": "2026-11-08T16:23:03Z"
+    },
+    {
+      "video_id": "NiZ4Jdr8Lko",
+      "title": "Atlético de Madrid 0-2 FC Bayern | HIGHLIGHTS, 2026/27 UCL - MD4",
+      "url": "https://www.youtube.com/watch?v=NiZ4Jdr8Lko",
+      "thumbnail_url": "https://i.ytimg.com/vi/NiZ4Jdr8Lko/hqdefault.jpg",
+      "competition": "UCL",
+      "score_badge": "0-2",
+      "published_at": "2026-11-04T18:05:13Z"
+    }
+  ]
 }

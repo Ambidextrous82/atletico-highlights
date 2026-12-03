@@ -18,7 +18,7 @@ from typing import Optional
 EXCLUDE_TITLE_RE = re.compile(
     r"(?:#shorts"
     r"|\b(?:training|entrenamiento|press|interview|entrevista|directo|live"
-    r"|preview|previa)\b"
+    r"|preview|previa|vlog)\b"
     r"|\brueda\s+de\s+prensa\b)",
     re.IGNORECASE,
 )
