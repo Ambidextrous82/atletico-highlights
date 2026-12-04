@@ -2,8 +2,8 @@
   "meta": {
     "channel_id": "UCuzKFwdh7z2GHcIOX_tXgxA",
     "initialized_at": "2026-11-03T00:00:00Z",
-    "last_checked_at": "2026-12-04T14:32:31Z",
-    "elapsed_ms": 0
+    "last_checked_at": "2026-12-04T14:37:18Z",
+    "elapsed_ms": 1201
   },
   "highlights": [
     {
@@ -12,7 +12,7 @@
       "url": "https://www.youtube.com/watch?v=Rz6scGqb1Ww",
       "thumbnail_url": "https://i.ytimg.com/vi/Rz6scGqb1Ww/hqdefault.jpg",
       "competition": "LaLiga",
-      "score_badge": null,
+      "score_badge": "2-1",
       "published_at": "2026-12-02T23:47:26Z"
     },
     {
@@ -21,7 +21,7 @@
       "url": "https://www.youtube.com/watch?v=Z4JftPPUhk8",
       "thumbnail_url": "https://i.ytimg.com/vi/Z4JftPPUhk8/hqdefault.jpg",
       "competition": "LaLiga",
-      "score_badge": null,
+      "score_badge": "2-1",
       "published_at": "2026-12-02T23:47:23Z"
     },
     {
@@ -48,7 +48,7 @@
       "url": "https://www.youtube.com/watch?v=qs2cbWlNTos",
       "thumbnail_url": "https://i.ytimg.com/vi/qs2cbWlNTos/hqdefault.jpg",
       "competition": "LaLiga",
-      "score_badge": null,
+      "score_badge": "2-3",
       "published_at": "2026-11-28T22:00:39Z"
     },
     {
@@ -57,7 +57,7 @@
       "url": "https://www.youtube.com/watch?v=cE9SxhuH1yk",
       "thumbnail_url": "https://i.ytimg.com/vi/cE9SxhuH1yk/hqdefault.jpg",
       "competition": "LaLiga",
-      "score_badge": null,
+      "score_badge": "2-3",
       "published_at": "2026-11-28T22:00:15Z"
     },
     {
@@ -66,7 +66,7 @@
       "url": "https://www.youtube.com/watch?v=r1MaXVzjJ2g",
       "thumbnail_url": "https://i.ytimg.com/vi/r1MaXVzjJ2g/hqdefault.jpg",
       "competition": "LaLiga",
-      "score_badge": null,
+      "score_badge": "2-3",
       "published_at": "2026-11-28T22:00:07Z"
     },
     {
@@ -84,7 +84,7 @@
       "url": "https://www.youtube.com/watch?v=Y-e_4Mydvc0",
       "thumbnail_url": "https://i.ytimg.com/vi/Y-e_4Mydvc0/hqdefault.jpg",
       "competition": "LaLiga",
-      "score_badge": null,
+      "score_badge": "0-3",
       "published_at": "2026-11-22T23:04:32Z"
     },
     {

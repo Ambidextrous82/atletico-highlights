@@ -108,3 +108,13 @@ def test_parse_feed():
     assert vids[0].published_at == datetime(2026, 12, 4, 1, 0, tzinfo=timezone.utc)
     assert vids[1].published_at == datetime(2026, 12, 3, 17, 0, tzinfo=timezone.utc)
     assert "/shorts/" in vids[1].url
+
+
+def test_enrich_missing_scores_from_official_match(tmp_path):
+    path = tmp_path / "h.json"
+    run_sync(FakeFetcher([]), path, now=T0)
+    official = Video("off1", "FC Barcelona 2-1 Atlético de Madrid | HIGHLIGHTS, LaLiga-MD23", "u1", T0 + timedelta(hours=1), source="atletico")
+    coupang = Video("cp1", "[라리가] 23R 바르셀로나 vs AT. 마드리드 2분 하이라이트", "u2", T0 + timedelta(hours=2), source="coupang")
+    res = run_sync(FakeFetcher([official, coupang]), path, now=T0 + timedelta(hours=3))
+    by_id = {h["video_id"]: h for h in res["data"]["highlights"]}
+    assert by_id["cp1"]["score_badge"] == "2-1"

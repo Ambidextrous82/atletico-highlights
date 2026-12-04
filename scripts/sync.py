@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -57,6 +58,41 @@ def write_data(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
+_ROUND_RE = re.compile(r"(?:MD|Round\s*|J)(\d+)|(\d+)R\b", re.IGNORECASE)
+
+
+def _round_num(title: str) -> Optional[str]:
+    m = _ROUND_RE.search(title or "")
+    return (m.group(1) or m.group(2)) if m else None
+
+
+def enrich_missing_scores(highlights: list[dict]) -> bool:
+    """Fill missing ``score_badge`` from a matching-match highlight (same competition & within 36h)."""
+    donors = [h for h in highlights if h.get("score_badge")]
+    changed = False
+    for h in highlights:
+        if h.get("score_badge"):
+            continue
+        pub_h = parse_published(h["published_at"])
+        round_h = _round_num(h.get("title", ""))
+        best = None
+        best_diff = timedelta(hours=36)
+        for d in donors:
+            if h.get("competition") and d.get("competition") and h["competition"] != d["competition"]:
+                continue
+            round_d = _round_num(d.get("title", ""))
+            if round_h and round_d and round_h != round_d:
+                continue
+            diff = abs(pub_h - parse_published(d["published_at"]))
+            if diff <= best_diff:
+                best_diff = diff
+                best = d
+        if best:
+            h["score_badge"] = best["score_badge"]
+            changed = True
+    return changed
+
+
 def run_sync(fetcher: VideoFetcher, path: Path = DEFAULT_DATA, now: Optional[datetime] = None) -> dict:
     """Run one sync pass. Returns ``{"added": [...], "written": bool, "data": dict}``."""
     started = time.perf_counter()
@@ -90,9 +126,10 @@ def run_sync(fetcher: VideoFetcher, path: Path = DEFAULT_DATA, now: Optional[dat
             added + data["highlights"], key=lambda h: h["published_at"], reverse=True
         )[:MAX_ITEMS]
 
+    enriched = enrich_missing_scores(data["highlights"])
     last = data["meta"].get("last_checked_at")
     heartbeat_due = not last or now - parse_published(last) >= HEARTBEAT
-    written = bool(added) or heartbeat_due or not path.exists()
+    written = bool(added) or enriched or heartbeat_due or not path.exists()
     if written:
         data["meta"]["last_checked_at"] = iso(now)
         data["meta"]["elapsed_ms"] = round((time.perf_counter() - started) * 1000)
