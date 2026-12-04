@@ -1,11 +1,11 @@
 /* Light service worker: network-first for both data and app shell so HTML/JS
    versions never go out of sync, with cache fallback when offline. */
-const CACHE = "atleti-shell-v2";
+const CACHE = "atleti-shell-v3";
 const SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=2",
-  "./app.js?v=2",
+  "./styles.css?v=3",
+  "./app.js?v=3",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

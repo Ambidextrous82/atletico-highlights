@@ -31,6 +31,35 @@ class Video:
     url: str  # URL as given by the source (may contain /shorts/)
     published_at: datetime  # timezone-aware UTC
     source: str = "atletico"
+    duration: str | None = None
+
+
+def format_duration(seconds: int) -> str:
+    if seconds <= 0:
+        return ""
+    h, rem = divmod(seconds, 3600)
+    m, s = divmod(rem, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+def fetch_video_duration(video_id: str, timeout: float = 8.0) -> str | None:
+    """Fetch formatted duration (e.g. '2:15') from YouTube watch page metadata."""
+    import re
+    import httpx
+
+    try:
+        resp = httpx.get(
+            f"https://www.youtube.com/watch?v={video_id}",
+            headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "en-US,en;q=0.9"},
+            follow_redirects=True,
+            timeout=timeout,
+        )
+        m = re.search(r'"lengthSeconds":"(\d+)"', resp.text)
+        if m:
+            return format_duration(int(m.group(1))) or None
+    except Exception:
+        return None
+    return None
 
 
 class VideoFetcher(abc.ABC):

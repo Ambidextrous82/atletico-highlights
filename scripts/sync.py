@@ -21,7 +21,14 @@ from typing import Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from fetcher import CHANNEL_ID, MultiRssFeedSource, VideoFetcher, parse_published  # noqa: E402
+from fetcher import (  # noqa: E402
+    CHANNEL_ID,
+    MultiRssFeedSource,
+    RssFeedSource,
+    VideoFetcher,
+    fetch_video_duration,
+    parse_published,
+)
 from filter import classify  # noqa: E402
 
 DEFAULT_DATA = Path(__file__).resolve().parent.parent / "docs" / "data" / "highlights.json"
@@ -93,13 +100,23 @@ def enrich_missing_scores(highlights: list[dict]) -> bool:
     return changed
 
 
-def run_sync(fetcher: VideoFetcher, path: Path = DEFAULT_DATA, now: Optional[datetime] = None) -> dict:
+def run_sync(
+    fetcher: VideoFetcher,
+    path: Path = DEFAULT_DATA,
+    now: Optional[datetime] = None,
+    resolve_duration: Optional[bool] = None,
+) -> dict:
     """Run one sync pass. Returns ``{"added": [...], "written": bool, "data": dict}``."""
     started = time.perf_counter()
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     data = load_data(path, now)
     initialized_at = parse_published(data["meta"]["initialized_at"])
     known = {h["video_id"] for h in data["highlights"]}
+    use_net_duration = (
+        isinstance(fetcher, (RssFeedSource, MultiRssFeedSource))
+        if resolve_duration is None
+        else resolve_duration
+    )
 
     added = []
     for v in fetcher.fetch():
@@ -109,6 +126,7 @@ def run_sync(fetcher: VideoFetcher, path: Path = DEFAULT_DATA, now: Optional[dat
         if not c.is_highlight:
             continue
         known.add(v.video_id)
+        dur = getattr(v, "duration", None) or (fetch_video_duration(v.video_id) if use_net_duration else None)
         added.append(
             {
                 "video_id": v.video_id,
@@ -117,6 +135,7 @@ def run_sync(fetcher: VideoFetcher, path: Path = DEFAULT_DATA, now: Optional[dat
                 "thumbnail_url": f"https://i.ytimg.com/vi/{v.video_id}/hqdefault.jpg",
                 "competition": c.competition,
                 "score_badge": c.score_badge,
+                "duration": dur,
                 "published_at": iso(v.published_at),
             }
         )

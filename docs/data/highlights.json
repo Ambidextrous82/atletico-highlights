@@ -13,7 +13,8 @@
       "thumbnail_url": "https://i.ytimg.com/vi/Rz6scGqb1Ww/hqdefault.jpg",
       "competition": "LaLiga",
       "score_badge": "2-1",
-      "published_at": "2026-12-02T23:47:26Z"
+      "published_at": "2026-12-02T23:47:26Z",
+      "duration": "2:59"
     },
     {
       "video_id": "Z4JftPPUhk8",
@@ -22,7 +23,8 @@
       "thumbnail_url": "https://i.ytimg.com/vi/Z4JftPPUhk8/hqdefault.jpg",
       "competition": "LaLiga",
       "score_badge": "2-1",
-      "published_at": "2026-12-02T23:47:23Z"
+      "published_at": "2026-12-02T23:47:23Z",
+      "duration": "3:18"
     },
     {
       "video_id": "Y95EIe-hl-4",
@@ -31,7 +33,8 @@
       "thumbnail_url": "https://i.ytimg.com/vi/Y95EIe-hl-4/hqdefault.jpg",
       "competition": "LaLiga",
       "score_badge": "2-1",
-      "published_at": "2026-12-02T22:43:27Z"
+      "published_at": "2026-12-02T22:43:27Z",
+      "duration": "3:00"
     },
     {
       "video_id": "GUdidQCDq1A",
@@ -40,7 +43,8 @@
       "thumbnail_url": "https://i.ytimg.com/vi/GUdidQCDq1A/hqdefault.jpg",
       "competition": "LaLiga",
       "score_badge": "2-3",
-      "published_at": "2026-11-28T22:05:20Z"
+      "published_at": "2026-11-28T22:05:20Z",
+      "duration": "2:59"
     },
     {
       "video_id": "qs2cbWlNTos",
@@ -49,7 +53,8 @@
       "thumbnail_url": "https://i.ytimg.com/vi/qs2cbWlNTos/hqdefault.jpg",
       "competition": "LaLiga",
       "score_badge": "2-3",
-      "published_at": "2026-11-28T22:00:39Z"
+      "published_at": "2026-11-28T22:00:39Z",
+      "duration": "2:11"
     },
     {
       "video_id": "cE9SxhuH1yk",
@@ -58,7 +63,8 @@
       "thumbnail_url": "https://i.ytimg.com/vi/cE9SxhuH1yk/hqdefault.jpg",
       "competition": "LaLiga",
       "score_badge": "2-3",
-      "published_at": "2026-11-28T22:00:15Z"
+      "published_at": "2026-11-28T22:00:15Z",
+      "duration": "2:30"
     },
     {
       "video_id": "r1MaXVzjJ2g",
@@ -67,7 +73,8 @@
       "thumbnail_url": "https://i.ytimg.com/vi/r1MaXVzjJ2g/hqdefault.jpg",
       "competition": "LaLiga",
       "score_badge": "2-3",
-      "published_at": "2026-11-28T22:00:07Z"
+      "published_at": "2026-11-28T22:00:07Z",
+      "duration": "2:59"
     },
     {
       "video_id": "OjYsmNi633w",
@@ -76,7 +83,8 @@
       "thumbnail_url": "https://i.ytimg.com/vi/OjYsmNi633w/hqdefault.jpg",
       "competition": "UCL",
       "score_badge": "2-0",
-      "published_at": "2026-11-26T18:00:38Z"
+      "published_at": "2026-11-26T18:00:38Z",
+      "duration": "2:00"
     },
     {
       "video_id": "Y-e_4Mydvc0",
@@ -85,7 +93,8 @@
       "thumbnail_url": "https://i.ytimg.com/vi/Y-e_4Mydvc0/hqdefault.jpg",
       "competition": "LaLiga",
       "score_badge": "0-3",
-      "published_at": "2026-11-22T23:04:32Z"
+      "published_at": "2026-11-22T23:04:32Z",
+      "duration": "2:59"
     },
     {
       "video_id": "UexQBOWojsU",
@@ -94,7 +103,8 @@
       "thumbnail_url": "https://i.ytimg.com/vi/UexQBOWojsU/hqdefault.jpg",
       "competition": "LaLiga",
       "score_badge": "0-3",
-      "published_at": "2026-11-22T22:10:13Z"
+      "published_at": "2026-11-22T22:10:13Z",
+      "duration": "2:57"
     },
     {
       "video_id": "S7rXZdvxdVY",
@@ -103,7 +113,8 @@
       "thumbnail_url": "https://i.ytimg.com/vi/S7rXZdvxdVY/hqdefault.jpg",
       "competition": "LaLiga",
       "score_badge": "1-2",
-      "published_at": "2026-11-08T22:18:24Z"
+      "published_at": "2026-11-08T22:18:24Z",
+      "duration": "2:59"
     },
     {
       "video_id": "NiZ4Jdr8Lko",
@@ -112,7 +123,8 @@
       "thumbnail_url": "https://i.ytimg.com/vi/NiZ4Jdr8Lko/hqdefault.jpg",
       "competition": "UCL",
       "score_badge": "0-2",
-      "published_at": "2026-11-04T18:05:13Z"
+      "published_at": "2026-11-04T18:05:13Z",
+      "duration": "1:59"
     }
   ]
 }
