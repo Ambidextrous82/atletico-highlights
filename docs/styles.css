@@ -123,11 +123,7 @@ body {
   margin: 0; font-size: 1rem; line-height: 1.4;
   display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.card__date { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.card__cta {
-  margin-top: auto; display: flex; align-items: center; min-height: 44px;
-  color: var(--accent-text); font-weight: 800;
-}
+.card__date { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: auto; }
 
 .empty { text-align: center; padding: 56px 16px; max-width: 560px; margin: 0 auto; }
 .empty[hidden] { display: none; }
@@ -139,4 +135,3 @@ body {
   background: var(--red); color: #fff; font-weight: 800; border-radius: 999px; text-decoration: none;
 }
 .btn:hover { filter: brightness(.92); }
-.footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 16px; }
