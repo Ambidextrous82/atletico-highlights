@@ -57,6 +57,12 @@
       s2.appendChild(svgEl('polygon', { points: '12,6.5 13.6,10.2 17.5,10.5 14.5,13 15.4,16.8 12,14.8 8.6,16.8 9.5,13 6.5,10.5 10.4,10.2', fill: '#FFFFFF' }));
       span.appendChild(s2);
       span.appendChild(document.createTextNode('UCL'));
+    } else if (upper.indexOf('COPA') !== -1) {
+      span.className = 'badge-comp badge-comp--copa';
+      span.appendChild(document.createTextNode('COPA'));
+    } else if (upper.indexOf('EUROPA') !== -1 || upper === 'UEL') {
+      span.className = 'badge-comp badge-comp--uel';
+      span.appendChild(document.createTextNode('UEL'));
     } else {
       span.appendChild(document.createTextNode(raw));
     }
@@ -76,6 +82,7 @@
     a.href = 'https://www.youtube.com/watch?v=' + id;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
+    a.setAttribute('aria-label', (h.title || '하이라이트') + ' - YouTube에서 보기');
 
     var thumb = el('div', 'card__thumb');
     var img = document.createElement('img');
@@ -86,13 +93,17 @@
     thumb.appendChild(img);
     if (h.competition) thumb.appendChild(compBadge(h.competition));
     thumb.appendChild(el('span', 'ext-icon', '↗'));
+    if (h.duration) thumb.appendChild(el('span', 'badge-duration', h.duration));
     a.appendChild(thumb);
 
     var body = el('div', 'card__body');
-    if (h.score_badge) body.appendChild(el('span', 'badge-score', String(h.score_badge).replace(/\s*-\s*/, ' - ')));
+    if (h.score_badge) {
+      var row = el('div', 'card__meta-row');
+      row.appendChild(el('span', 'badge-score', String(h.score_badge).replace(/\s*-\s*/, ' - ')));
+      body.appendChild(row);
+    }
     body.appendChild(el('h3', 'card__title', h.title || ''));
     body.appendChild(el('div', 'card__date', kst(h.published_at) || ''));
-    body.appendChild(el('span', 'card__cta', 'YouTube에서 보기 ↗'));
     a.appendChild(body);
     return a;
   }
