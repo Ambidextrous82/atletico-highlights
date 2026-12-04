@@ -47,8 +47,8 @@ body {
 }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand__logo {
-  width: 30px; height: 30px; border-radius: 7px; display: block; flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+  width: 34px; height: 34px; display: block; flex-shrink: 0;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .45));
 }
 .brand__title { font-size: 1.1rem; font-weight: 800; letter-spacing: .04em; margin: 0; }
 .status { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
