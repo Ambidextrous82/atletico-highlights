@@ -11,7 +11,12 @@ from datetime import datetime, timezone
 from typing import List
 
 CHANNEL_ID = "UCuzKFwdh7z2GHcIOX_tXgxA"
+COUPANG_CHANNEL_ID = "UCnBht7BrOx-A328KFXgysqQ"
 FEED_URL = f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL_ID}"
+DEFAULT_CHANNELS = (
+    ("atletico", CHANNEL_ID),
+    ("coupang", COUPANG_CHANNEL_ID),
+)
 
 _NS = {
     "a": "http://www.w3.org/2005/Atom",
@@ -25,6 +30,7 @@ class Video:
     title: str
     url: str  # URL as given by the source (may contain /shorts/)
     published_at: datetime  # timezone-aware UTC
+    source: str = "atletico"
 
 
 class VideoFetcher(abc.ABC):
@@ -40,7 +46,7 @@ def parse_published(value: str) -> datetime:
     return dt.astimezone(timezone.utc)
 
 
-def parse_feed(xml_text: str) -> List[Video]:
+def parse_feed(xml_text: str, source: str = "atletico") -> List[Video]:
     root = ET.fromstring(xml_text)
     videos: List[Video] = []
     for entry in root.findall("a:entry", _NS):
@@ -54,15 +60,16 @@ def parse_feed(xml_text: str) -> List[Video]:
             if link.get("rel", "alternate") == "alternate" and link.get("href"):
                 url = link.get("href")
                 break
-        videos.append(Video(vid, title, url, parse_published(published)))
+        videos.append(Video(vid, title, url, parse_published(published), source=source))
     return videos
 
 
 class RssFeedSource(VideoFetcher):
-    def __init__(self, feed_url: str = FEED_URL, timeout: float = 15.0, client=None):
+    def __init__(self, feed_url: str = FEED_URL, timeout: float = 15.0, client=None, source: str = "atletico"):
         self.feed_url = feed_url
         self.timeout = timeout
         self._client = client
+        self.source = source
 
     def fetch(self) -> List[Video]:
         import httpx  # imported lazily so parsing/filtering work without it
@@ -76,7 +83,25 @@ class RssFeedSource(VideoFetcher):
         try:
             resp = client.get(self.feed_url, headers=headers)
             resp.raise_for_status()
-            return parse_feed(resp.text)
+            return parse_feed(resp.text, source=self.source)
         finally:
             if self._client is None:
                 client.close()
+
+
+class MultiRssFeedSource(VideoFetcher):
+    def __init__(self, channels=DEFAULT_CHANNELS, timeout: float = 15.0):
+        self.sources = [
+            RssFeedSource(
+                feed_url=f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}",
+                timeout=timeout,
+                source=name,
+            )
+            for name, cid in channels
+        ]
+
+    def fetch(self) -> List[Video]:
+        videos: List[Video] = []
+        for src in self.sources:
+            videos.extend(src.fetch())
+        return videos

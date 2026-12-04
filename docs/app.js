@@ -25,13 +25,6 @@
     return k.getUTCFullYear() + '-' + pad(k.getUTCMonth() + 1) + '-' + pad(k.getUTCDate()) +
       ' ' + pad(k.getUTCHours()) + ':' + pad(k.getUTCMinutes()) + ' KST';
   }
-  function nextEightKst() {
-    var now = new Date();
-    var k = new Date(now.getTime() + 9 * 3600 * 1000);
-    var t = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate(), 8, 0) - 9 * 3600 * 1000;
-    if (t <= now.getTime()) t += 24 * 3600 * 1000;
-    return new Date(t).toISOString();
-  }
 
   // ---- Rendering ----
   function el(tag, cls, text) {
@@ -73,7 +66,6 @@
       return new Date(b.published_at) - new Date(a.published_at);
     });
     $('last-checked').textContent = kst(meta.last_checked_at) || '대기 중';
-    $('next-check').textContent = kst(nextEightKst());
 
     var grid = $('grid');
     grid.textContent = '';

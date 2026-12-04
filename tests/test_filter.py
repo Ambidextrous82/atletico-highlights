@@ -87,3 +87,31 @@ def test_classify_result():
     c = classify("Elche 2-3 Atlético de Madrid | LaLiga HIGHLIGHTS", "https://www.youtube.com/watch?v=x")
     assert c.is_highlight and c.competition == "LaLiga" and c.score_badge == "2-3"
     assert not classify("Training", "").is_highlight
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "[라리가] 23R 바르셀로나 vs AT. 마드리드 2분 하이라이트",
+        "[La Liga] Round 14 Elche vs. AT. Madrid Lee Kang-in Highlights",
+        "[La Liga] Round 14 Elche vs. AT. Madrid Julián Álvarez Highlights",
+        "[라리가] 14R 엘체 vs AT. 마드리드 이강인 주요장면",
+    ],
+)
+def test_coupang_highlights_pass(title):
+    c = classify(title, "https://www.youtube.com/watch?v=x", source="coupang")
+    assert c.is_highlight and c.competition == "LaLiga"
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "리그 4호골 노리는 이강인 l AT. 마드리드 vs 레알 베티스 l 쿠팡플레이",
+        "[라리가] 23R 바르셀로나 vs AT. 마드리드 라민 야말 주요장면",
+        "Barcelona vs. AT. Madrid Preview | Coupang Play",
+        "[NBA] 유타 vs 포틀랜드 스쿳 핸더슨 주요장면",
+        "[라리가] 14R 레알 마드리드 vs 세비야 2분 하이라이트",
+    ],
+)
+def test_coupang_non_highlights_blocked(title):
+    assert not is_highlight(title, "https://www.youtube.com/watch?v=x", source="coupang")

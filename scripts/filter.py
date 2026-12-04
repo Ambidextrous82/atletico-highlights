@@ -32,14 +32,20 @@ KEYWORD_RE = re.compile(r"\b(?:highlights|resumen)\b", re.IGNORECASE)
 
 # (regex, display label) - first match wins, so order matters.
 COMPETITIONS = [
-    (re.compile(r"\b(?:ucl|champions\s+league)\b", re.IGNORECASE), "UCL"),
-    (re.compile(r"\b(?:uel|europa\s+league)\b", re.IGNORECASE), "Europa League"),
-    (re.compile(r"\bcopa\s+del\s+rey\b", re.IGNORECASE), "Copa del Rey"),
-    (re.compile(r"\bsupercopa\b", re.IGNORECASE), "Supercopa"),
-    (re.compile(r"\bla\s?liga\b", re.IGNORECASE), "LaLiga"),
+    (re.compile(r"(?:\b(?:ucl|champions\s+league)\b|챔피언스\s*리그|챔스)", re.IGNORECASE), "UCL"),
+    (re.compile(r"(?:\b(?:uel|europa\s+league)\b|유로파\s*리그)", re.IGNORECASE), "Europa League"),
+    (re.compile(r"(?:\bcopa\s+del\s+rey\b|코파\s*델\s*레이)", re.IGNORECASE), "Copa del Rey"),
+    (re.compile(r"(?:\bsupercopa\b|수페르코파)", re.IGNORECASE), "Supercopa"),
+    (re.compile(r"(?:\bla\s?liga\b|라리가)", re.IGNORECASE), "LaLiga"),
     (re.compile(r"\b(?:club\s+world\s+cup|mundial\s+de\s+clubes)\b", re.IGNORECASE), "Club World Cup"),
     (re.compile(r"\b(?:friendly|amistoso)\b", re.IGNORECASE), "Friendly"),
 ]
+
+COUPANG_EXCLUDE_RE = re.compile(r"(?:#shorts|예고|노리는|프리뷰|인터뷰|직캠)", re.IGNORECASE)
+COUPANG_ATLETI_RE = re.compile(r"(?:아틀레티코|AT\.?\s*마드리드|AT\.?\s*Madrid|Atl[eé]tico)", re.IGNORECASE)
+COUPANG_KANGIN_RE = re.compile(r"(?:이강인|Lee\s+Kang-?in)", re.IGNORECASE)
+COUPANG_HL_RE = re.compile(r"(?:\bhighlights?\b|하이라이트)", re.IGNORECASE)
+COUPANG_SCENE_RE = re.compile(r"주요\s*장면", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -61,14 +67,22 @@ def extract_competition(title: str) -> Optional[str]:
     return None
 
 
-def is_highlight(title: str, url: str = "") -> bool:
+def is_highlight(title: str, url: str = "", source: str = "atletico") -> bool:
     title = title or ""
     if EXCLUDE_URL_RE.search(url or "") or EXCLUDE_TITLE_RE.search(title):
+        return False
+    if source == "coupang":
+        if COUPANG_EXCLUDE_RE.search(title):
+            return False
+        if COUPANG_KANGIN_RE.search(title) and (COUPANG_HL_RE.search(title) or COUPANG_SCENE_RE.search(title)):
+            return True
+        if COUPANG_ATLETI_RE.search(title) and COUPANG_HL_RE.search(title):
+            return True
         return False
     return bool(VS_RE.search(title) or SCORE_RE.search(title) or KEYWORD_RE.search(title))
 
 
-def classify(title: str, url: str = "") -> Classification:
-    if not is_highlight(title, url):
+def classify(title: str, url: str = "", source: str = "atletico") -> Classification:
+    if not is_highlight(title, url, source=source):
         return Classification(False)
     return Classification(True, extract_competition(title), extract_score(title))

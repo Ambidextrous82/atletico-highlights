@@ -20,7 +20,7 @@ from typing import Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from fetcher import CHANNEL_ID, RssFeedSource, VideoFetcher, parse_published  # noqa: E402
+from fetcher import CHANNEL_ID, MultiRssFeedSource, VideoFetcher, parse_published  # noqa: E402
 from filter import classify  # noqa: E402
 
 DEFAULT_DATA = Path(__file__).resolve().parent.parent / "docs" / "data" / "highlights.json"
@@ -69,7 +69,7 @@ def run_sync(fetcher: VideoFetcher, path: Path = DEFAULT_DATA, now: Optional[dat
     for v in fetcher.fetch():
         if v.video_id in known or v.published_at <= initialized_at:
             continue
-        c = classify(v.title, v.url)
+        c = classify(v.title, v.url, source=getattr(v, "source", "atletico"))
         if not c.is_highlight:
             continue
         known.add(v.video_id)
@@ -105,7 +105,7 @@ def main(argv=None) -> int:
     ap.add_argument("--data", type=Path, default=DEFAULT_DATA)
     args = ap.parse_args(argv)
     try:
-        result = run_sync(RssFeedSource(), args.data)
+        result = run_sync(MultiRssFeedSource(), args.data)
     except Exception as exc:  # network/parse failure: leave data untouched
         print(f"sync failed: {exc!r}", file=sys.stderr)
         return 1
