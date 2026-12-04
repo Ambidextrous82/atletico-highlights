@@ -2,15 +2,14 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var root = document.documentElement;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
 
-  // ---- Theme ----
+  // ---- Theme (Broadcast Dark default, toggleable to Light) ----
   var saved = null;
   try { saved = localStorage.getItem('theme'); } catch (e) {}
-  if (saved) root.setAttribute('data-theme', saved);
+  root.setAttribute('data-theme', saved || 'dark');
   $('theme-toggle').addEventListener('click', function () {
-    var cur = root.getAttribute('data-theme') ||
-      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    var next = cur === 'dark' ? 'light' : 'dark';
+    var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('theme', next); } catch (e) {}
   });
@@ -25,40 +24,42 @@
     return k.getUTCFullYear() + '-' + pad(k.getUTCMonth() + 1) + '-' + pad(k.getUTCDate()) +
       ' ' + pad(k.getUTCHours()) + ':' + pad(k.getUTCMinutes()) + ' KST';
   }
+  function nextEightKst() {
+    var now = new Date();
+    var k = new Date(now.getTime() + 9 * 3600 * 1000);
+    var t = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate(), 8, 0) - 9 * 3600 * 1000;
+    if (t <= now.getTime()) t += 24 * 3600 * 1000;
+    return new Date(t).toISOString();
+  }
 
-  // ---- Official competition SVG emblems ----
-  var COMP_META = {
-    'LaLiga': {
-      cls: 'badge-comp--laliga',
-      label: 'LALIGA',
-      svg: '<svg class="badge-comp__svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5v14h6.5v-3.2H8.4V5H5zm8.2 0v14H20v-3.2h-3.4V5h-3.4z" fill="currentColor"/></svg>'
-    },
-    'UCL': {
-      cls: 'badge-comp--ucl',
-      label: 'UCL',
-      svg: '<svg class="badge-comp__svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.5"/><path d="M12 4.5l1.6 3.8 4.1.3-3.1 2.7 1 4-3.6-2.2-3.6 2.2 1-4-3.1-2.7 4.1-.3L12 4.5z" fill="currentColor"/></svg>'
-    },
-    'Copa del Rey': {
-      cls: 'badge-comp--copa',
-      label: 'COPA',
-      svg: '<svg class="badge-comp__svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0V4zm-3 1h3v3H5.5A1.5 1.5 0 0 1 4 6.5V5zm13 0h3v1.5A1.5 1.5 0 0 1 18.5 8H17V5zm-6 8h2v4h3v2H8v-2h3v-4z" fill="currentColor"/></svg>'
-    },
-    'Europa League': {
-      cls: 'badge-comp--uel',
-      label: 'UEL',
-      svg: '<svg class="badge-comp__svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M8 9h8v2.2h-5v1.6h4.2V15H11v1.8h5V19H8V9z" fill="currentColor"/></svg>'
+  // ---- Competition badge SVG helpers ----
+  function svgEl(tag, attrs) {
+    var node = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    return node;
+  }
+  function compBadge(name) {
+    var raw = String(name || '').trim();
+    var upper = raw.toUpperCase();
+    var isLaliga = upper.indexOf('LALIGA') !== -1 || upper.indexOf('LA LIGA') !== -1;
+    var isUcl = upper === 'UCL' || upper.indexOf('CHAMPIONS') !== -1;
+
+    var span = el('span', 'badge-comp ' + (isLaliga ? 'badge-comp--laliga' : isUcl ? 'badge-comp--ucl' : 'badge-comp--default'));
+    if (isLaliga) {
+      var s1 = svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+      s1.appendChild(svgEl('path', { d: 'M11 2L3 14h5.5l-2 4L14 11H8.5L13 2z', fill: '#FFFFFF' }));
+      s1.appendChild(svgEl('path', { d: 'M18 2l-9 15h6.5l-2 5L22 14h-6L21 2z', fill: '#FFFFFF' }));
+      span.appendChild(s1);
+      span.appendChild(document.createTextNode('LALIGA'));
+    } else if (isUcl) {
+      var s2 = svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+      s2.appendChild(svgEl('circle', { cx: '12', cy: '12', r: '10', fill: 'none', stroke: '#FFFFFF', 'stroke-width': '1.6' }));
+      s2.appendChild(svgEl('polygon', { points: '12,6.5 13.6,10.2 17.5,10.5 14.5,13 15.4,16.8 12,14.8 8.6,16.8 9.5,13 6.5,10.5 10.4,10.2', fill: '#FFFFFF' }));
+      span.appendChild(s2);
+      span.appendChild(document.createTextNode('UCL'));
+    } else {
+      span.appendChild(document.createTextNode(raw));
     }
-  };
-
-  function compBadge(comp) {
-    var m = COMP_META[comp] || {
-      cls: '',
-      label: comp,
-      svg: '<svg class="badge-comp__svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>'
-    };
-    var span = el('span', 'badge-comp' + (m.cls ? ' ' + m.cls : ''));
-    span.innerHTML = m.svg;
-    span.appendChild(document.createTextNode(m.label));
     return span;
   }
 
@@ -75,7 +76,6 @@
     a.href = 'https://www.youtube.com/watch?v=' + id;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.setAttribute('aria-label', (h.title || '하이라이트') + ' - YouTube에서 보기');
 
     var thumb = el('div', 'card__thumb');
     var img = document.createElement('img');
@@ -86,17 +86,13 @@
     thumb.appendChild(img);
     if (h.competition) thumb.appendChild(compBadge(h.competition));
     thumb.appendChild(el('span', 'ext-icon', '↗'));
-    if (h.duration) thumb.appendChild(el('span', 'badge-duration', h.duration));
     a.appendChild(thumb);
 
     var body = el('div', 'card__body');
-    if (h.score_badge) {
-      var row = el('div', 'card__meta-row');
-      row.appendChild(el('span', 'badge-score', String(h.score_badge).replace(/\s*-\s*/, ' - ')));
-      body.appendChild(row);
-    }
+    if (h.score_badge) body.appendChild(el('span', 'badge-score', String(h.score_badge).replace(/\s*-\s*/, ' - ')));
     body.appendChild(el('h3', 'card__title', h.title || ''));
     body.appendChild(el('div', 'card__date', kst(h.published_at) || ''));
+    body.appendChild(el('span', 'card__cta', 'YouTube에서 보기 ↗'));
     a.appendChild(body);
     return a;
   }
@@ -107,6 +103,7 @@
       return new Date(b.published_at) - new Date(a.published_at);
     });
     $('last-checked').textContent = kst(meta.last_checked_at) || '대기 중';
+    if ($('next-check')) $('next-check').textContent = kst(nextEightKst());
 
     var grid = $('grid');
     grid.textContent = '';
@@ -115,7 +112,7 @@
       $('empty').hidden = false;
       var since = kst(meta.initialized_at);
       $('empty-desc').textContent = (since ? '기준 시각(' + since + ') 이후 ' : '') +
-        '공식 채널에 업로드되는 경기 하이라이트만 자동으로 수집되어 이곳에 표시됩니다.';
+        '공식 채널(@atleticodemadrid)에 업로드되는 경기 하이라이트만 자동으로 수집되어 이곳에 표시됩니다.';
       return;
     }
     $('empty').hidden = true;
