@@ -1,11 +1,11 @@
-/* Light service worker: highlights.json is network-first (never cached by the
-   HTTP layer), the static shell is stale-while-revalidate. */
-const CACHE = "atleti-shell-v1";
+/* Light service worker: network-first for both data and app shell so HTML/JS
+   versions never go out of sync, with cache fallback when offline. */
+const CACHE = "atleti-shell-v2";
 const SHELL = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=2",
+  "./app.js?v=2",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -50,17 +50,16 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const network = fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached || (req.mode === "navigate" ? caches.match("./index.html") : undefined));
-      return cached || network;
-    })
+    fetch(req, { cache: "no-cache" })
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() =>
+        caches.match(req).then((cached) => cached || (req.mode === "navigate" ? caches.match("./index.html") : undefined))
+      )
   );
 });
