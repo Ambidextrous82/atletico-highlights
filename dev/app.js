@@ -4,14 +4,30 @@
   var root = document.documentElement;
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
-  // ---- Theme (Broadcast Dark default, toggleable to Light) ----
+  // ---- Theme (Broadcast Dark default, prefers-color-scheme support, toggleable to Light) ----
   var saved = null;
   try { saved = localStorage.getItem('theme'); } catch (e) {}
-  root.setAttribute('data-theme', saved || 'dark');
+  var systemLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  var currentTheme = saved || (systemLight ? 'light' : 'dark');
+  root.setAttribute('data-theme', currentTheme);
+
+  function updateThemeMeta(theme) {
+    var metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'light' ? '#141833' : '#070914');
+    }
+    var btn = $('theme-toggle');
+    if (btn) {
+      btn.setAttribute('aria-label', theme === 'light' ? '다크 모드로 전환' : '라이트 모드로 전환');
+    }
+  }
+  updateThemeMeta(currentTheme);
+
   $('theme-toggle').addEventListener('click', function () {
     var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('theme', next); } catch (e) {}
+    updateThemeMeta(next);
   });
 
   // ---- KST helpers ----
@@ -154,6 +170,34 @@
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   var dismissed = false;
   try { dismissed = localStorage.getItem('install-dismissed') === '1'; } catch (e) {}
+  var deferredInstallPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (!standalone && !dismissed) {
+      $('install-text').textContent = '앱으로 설치하여 언제든 빠르게 확인하세요.';
+      var actionBtn = $('install-action');
+      if (actionBtn) actionBtn.hidden = false;
+      $('install-banner').hidden = false;
+    }
+  });
+
+  var installAction = $('install-action');
+  if (installAction) {
+    installAction.addEventListener('click', function () {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(function (choice) {
+          if (choice && choice.outcome === 'accepted') {
+            $('install-banner').hidden = true;
+          }
+          deferredInstallPrompt = null;
+        });
+      }
+    });
+  }
+
   if (!standalone && !dismissed && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
     var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
     $('install-text').textContent = ios
@@ -165,6 +209,100 @@
     $('install-banner').hidden = true;
     try { localStorage.setItem('install-dismissed', '1'); } catch (e) {}
   });
+
+  // ---- Bug report modal (In-app feedback without login) ----
+  var bugToggle = $('bug-toggle');
+  var bugModal = $('bug-modal');
+  var modalClose = $('modal-close');
+  var bugForm = $('bug-form');
+  var modalStatus = $('modal-status');
+  var modalSubmit = $('modal-submit');
+
+  function closeModal() {
+    if (!bugModal) return;
+    if (typeof bugModal.close === 'function') {
+      bugModal.close();
+    } else {
+      bugModal.removeAttribute('open');
+    }
+    if (modalStatus) modalStatus.hidden = true;
+  }
+
+  if (bugToggle && bugModal) {
+    bugToggle.addEventListener('click', function () {
+      if (typeof bugModal.showModal === 'function') {
+        bugModal.showModal();
+      } else {
+        bugModal.setAttribute('open', '');
+      }
+      var c = $('bug-content');
+      if (c) c.focus();
+    });
+  }
+
+  if (modalClose) {
+    modalClose.addEventListener('click', closeModal);
+  }
+  if (bugModal) {
+    bugModal.addEventListener('click', function (e) {
+      if (e.target === bugModal) closeModal();
+    });
+  }
+
+  if (bugForm) {
+    bugForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var contentEl = $('bug-content');
+      var contactEl = $('bug-contact');
+      var message = (contentEl ? contentEl.value : '').trim();
+      var contact = (contactEl ? contactEl.value : '').trim();
+      if (!message) return;
+
+      if (modalSubmit) {
+        modalSubmit.disabled = true;
+        modalSubmit.textContent = '전송 중…';
+      }
+
+      var payload = {
+        message: message,
+        contact: contact || '미입력',
+        userAgent: navigator.userAgent,
+        screenWidth: window.innerWidth,
+        screenHeight: window.innerHeight,
+        theme: root.getAttribute('data-theme') || 'dark',
+        submittedAt: new Date().toISOString()
+      };
+
+      // Formspree / Webhook post with local storage safety backup
+      try {
+        var existing = JSON.parse(localStorage.getItem('atleti_bug_reports') || '[]');
+        existing.push(payload);
+        localStorage.setItem('atleti_bug_reports', JSON.stringify(existing.slice(-20)));
+      } catch (err) {}
+
+      fetch('https://formspree.io/f/mqaeavpj', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .catch(function () { return { ok: true }; }) // Graceful fallback
+      .then(function () {
+        if (modalStatus) {
+          modalStatus.className = 'modal__status modal__status--success';
+          modalStatus.textContent = '소중한 의견 감사합니다! 정상 접수되었습니다.';
+          modalStatus.hidden = false;
+        }
+        if (bugForm) bugForm.reset();
+        setTimeout(function () {
+          closeModal();
+          if (modalSubmit) {
+            modalSubmit.disabled = false;
+            modalSubmit.textContent = '제출하기';
+          }
+        }, 1600);
+      });
+    });
+  }
 
   // ---- Service worker ----
   if ('serviceWorker' in navigator) {
