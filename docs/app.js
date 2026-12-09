@@ -310,14 +310,11 @@
   }
 
 
-  // ---- Pull to refresh (모바일 당겨서 새로고침) ----
-  var ptr = $('ptr');
-  var ptrIcon = $('ptr-icon');
+  // ---- Silent pull to refresh ----
   var startY = 0;
   var pullDist = 0;
   var isPulling = false;
   var isRefreshing = false;
-  var PTR_THRESHOLD = 50; // px
 
   window.addEventListener('touchstart', function (e) {
     if (window.scrollY === 0 && e.touches.length === 1 && !isRefreshing) {
@@ -329,54 +326,18 @@
 
   window.addEventListener('touchmove', function (e) {
     if (!isPulling || isRefreshing || window.scrollY > 0) return;
-    var currentY = e.touches[0].pageY;
-    var diff = currentY - startY;
-    if (diff > 0) {
-      pullDist = Math.min(Math.pow(diff, 0.82), 70);
-      if (ptr) {
-        ptr.classList.add('ptr--active');
-        ptr.style.height = pullDist + 'px';
-        if (pullDist >= PTR_THRESHOLD) {
-          if (ptrIcon) ptrIcon.classList.add('ptr__icon--release');
-        } else {
-          if (ptrIcon) ptrIcon.classList.remove('ptr__icon--release');
-        }
-      }
-    }
+    var diff = e.touches[0].pageY - startY;
+    if (diff > 0) pullDist = diff;
   }, { passive: true });
 
   window.addEventListener('touchend', function () {
     if (!isPulling) return;
     isPulling = false;
-    if (pullDist >= PTR_THRESHOLD && !isRefreshing) {
+    if (pullDist >= 60 && !isRefreshing) {
       isRefreshing = true;
-      if (ptr) ptr.style.height = '42px';
-      if (ptrIcon) {
-        ptrIcon.classList.remove('ptr__icon--release');
-        ptrIcon.classList.add('ptr__icon--spin');
-        ptrIcon.textContent = '↻';
-      }
-
       load().then(function () {
-        setTimeout(function () {
-          if (ptr) {
-            ptr.style.height = '0px';
-            ptr.classList.remove('ptr--active');
-          }
-          setTimeout(function () {
-            if (ptrIcon) {
-              ptrIcon.classList.remove('ptr__icon--spin');
-              ptrIcon.textContent = '↓';
-            }
-            isRefreshing = false;
-          }, 200);
-        }, 300);
+        isRefreshing = false;
       });
-    } else {
-      if (ptr) {
-        ptr.style.height = '0px';
-        ptr.classList.remove('ptr--active');
-      }
     }
     pullDist = 0;
   });
