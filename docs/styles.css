@@ -217,3 +217,28 @@ body {
 }
 .modal__status--success { background: rgba(15, 123, 63, .2); color: #34D399; border: 1px solid rgba(52, 211, 153, .3); }
 .modal__status--error { background: rgba(203, 53, 36, .2); color: #F87171; border: 1px solid rgba(248, 113, 113, .3); }
+
+/* ---- Pull to Refresh (모바일 당겨서 새로고침) ---- */
+.ptr {
+  height: 0; opacity: 0; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  transition: height .2s cubic-bezier(0,0,0.2,1), opacity .2s ease;
+  margin-bottom: 0;
+}
+.ptr--active { opacity: 1; margin-bottom: 12px; }
+.ptr__content {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); border-radius: 999px; padding: 6px 16px;
+  font-size: .85rem; font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
+}
+.ptr__icon {
+  display: inline-block; font-size: 1rem; transition: transform .2s ease;
+}
+.ptr__icon--release { transform: rotate(180deg); }
+.ptr__icon--spin { animation: ptr-spin 0.8s linear infinite; }
+@keyframes ptr-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
