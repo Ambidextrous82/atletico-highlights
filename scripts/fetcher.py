@@ -13,10 +13,12 @@ from typing import List
 
 CHANNEL_ID = "UCuzKFwdh7z2GHcIOX_tXgxA"
 COUPANG_CHANNEL_ID = "UCnBht7BrOx-A328KFXgysqQ"
+SPOTV_CHANNEL_ID = "UCtm_QoN2SIxwCE-59shX7Qg"
 FEED_URL = f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL_ID}"
 DEFAULT_CHANNELS = (
     ("atletico", CHANNEL_ID),
     ("coupang", COUPANG_CHANNEL_ID),
+    ("spotv", SPOTV_CHANNEL_ID),
 )
 
 _NS = {

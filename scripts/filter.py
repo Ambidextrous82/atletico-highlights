@@ -78,7 +78,7 @@ def is_highlight(title: str, url: str = "", source: str = "atletico") -> bool:
     title = title or ""
     if EXCLUDE_URL_RE.search(url or "") or EXCLUDE_TITLE_RE.search(title):
         return False
-    if source == "coupang":
+    if source in ("coupang", "spotv"):
         if COUPANG_EXCLUDE_RE.search(title):
             return False
         if COUPANG_KANGIN_RE.search(title) and COUPANG_ATLETI_RE.search(title) and (COUPANG_HL_RE.search(title) or COUPANG_SCENE_RE.search(title)):
