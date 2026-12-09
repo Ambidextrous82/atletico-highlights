@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Atleti Highlights</title>
+  <meta name="description" content="아틀레티코 마드리드 공식 채널 · 쿠팡플레이 스포츠 경기 하이라이트 모음">
+  <meta name="theme-color" content="#070914">
+  <link rel="manifest" href="manifest.webmanifest?v=7">
+  <link rel="shortcut icon" type="image/png" href="icons/favicon-crest.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-crest.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=7">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Atleti Highlights">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <img class="brand__logo" src="icons/icon-192.png?v=6" alt="Atleti Highlights 로고" width="34" height="34">
+        <h1 class="brand__title">ATLETI HIGHLIGHTS</h1>
+      </div>
+      <div class="status" aria-live="polite">
+        <span class="chip"><span class="chip__label">마지막 체크</span> <span id="last-checked">불러오는 중…</span></span>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="테마 전환">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="install-banner" class="install-banner" hidden>
+    <span id="install-text">홈 화면에 추가하면 앱처럼 열 수 있어요.</span>
+    <button id="install-close" class="icon-btn" type="button" aria-label="안내 닫기">✕</button>
+  </div>
+
+  <main class="container">
+    <section id="grid" class="grid" aria-label="하이라이트 목록"></section>
+
+    <section id="empty" class="empty" hidden>
+      <div class="empty__icon" aria-hidden="true">⚽</div>
+      <h2>아직 새로 올라온 경기 하이라이트가 없습니다.</h2>
+      <p id="empty-desc"></p>
+      <a class="btn" href="https://www.youtube.com/@atleticodemadrid" target="_blank" rel="noopener noreferrer">공식 채널 바로가기 ↗</a>
+    </section>
+
+    <section id="error" class="empty" hidden>
+      <div class="empty__icon" aria-hidden="true">⚠️</div>
+      <h2>데이터를 불러오지 못했습니다.</h2>
+      <p>잠시 후 새로고침해 주세요.</p>
+    </section>
+  </main>
+
+  <script src="app.js?v=6"></script>
+</body>
+</html>
