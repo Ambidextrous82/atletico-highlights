@@ -15,6 +15,7 @@ import json
 import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
@@ -118,7 +119,7 @@ def run_sync(
         else resolve_duration
     )
 
-    added = []
+    candidates = []
     for v in fetcher.fetch():
         if v.video_id in known or v.published_at <= initialized_at:
             continue
@@ -126,7 +127,24 @@ def run_sync(
         if not c.is_highlight:
             continue
         known.add(v.video_id)
-        dur = getattr(v, "duration", None) or (fetch_video_duration(v.video_id) if use_net_duration else None)
+        candidates.append((v, c))
+
+    durations = {}
+    if candidates and use_net_duration:
+        needs_dur = [v.video_id for v, c in candidates if not getattr(v, "duration", None)]
+        if needs_dur:
+            with ThreadPoolExecutor(max_workers=min(10, len(needs_dur))) as executor:
+                future_to_id = {executor.submit(fetch_video_duration, vid): vid for vid in needs_dur}
+                for future in as_completed(future_to_id):
+                    vid = future_to_id[future]
+                    try:
+                        durations[vid] = future.result()
+                    except Exception:
+                        durations[vid] = None
+
+    added = []
+    for v, c in candidates:
+        dur = getattr(v, "duration", None) or durations.get(v.video_id)
         added.append(
             {
                 "video_id": v.video_id,

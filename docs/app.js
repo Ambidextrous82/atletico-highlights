@@ -19,10 +19,25 @@
   function kst(iso) {
     if (!iso) return null;
     var d = new Date(iso);
-    if (isNaN(d)) return null;
-    var k = new Date(d.getTime() + 9 * 3600 * 1000);
-    return k.getUTCFullYear() + '-' + pad(k.getUTCMonth() + 1) + '-' + pad(k.getUTCDate()) +
-      ' ' + pad(k.getUTCHours()) + ':' + pad(k.getUTCMinutes()) + ' KST';
+    if (isNaN(d.getTime())) return null;
+    try {
+      var formatter = new Intl.DateTimeFormat('ko-KR', {
+        timeZone: 'Asia/Seoul',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+      var parts = {};
+      formatter.formatToParts(d).forEach(function (p) { parts[p.type] = p.value; });
+      return parts.year + '-' + parts.month + '-' + parts.day + ' ' + parts.hour + ':' + parts.minute + ' KST';
+    } catch (e) {
+      var k = new Date(d.getTime() + 9 * 3600 * 1000);
+      return k.getUTCFullYear() + '-' + pad(k.getUTCMonth() + 1) + '-' + pad(k.getUTCDate()) +
+        ' ' + pad(k.getUTCHours()) + ':' + pad(k.getUTCMinutes()) + ' KST';
+    }
   }
 
   // ---- Competition badge SVG helpers ----

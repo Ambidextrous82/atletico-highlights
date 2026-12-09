@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import abc
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import List
@@ -131,6 +132,11 @@ class MultiRssFeedSource(VideoFetcher):
 
     def fetch(self) -> List[Video]:
         videos: List[Video] = []
-        for src in self.sources:
-            videos.extend(src.fetch())
+        with ThreadPoolExecutor(max_workers=max(1, len(self.sources))) as executor:
+            future_to_src = {executor.submit(src.fetch): src for src in self.sources}
+            for future in as_completed(future_to_src):
+                try:
+                    videos.extend(future.result())
+                except Exception:
+                    pass
         return videos
