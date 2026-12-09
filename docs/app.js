@@ -313,12 +313,11 @@
   // ---- Pull to refresh (모바일 당겨서 새로고침) ----
   var ptr = $('ptr');
   var ptrIcon = $('ptr-icon');
-  var ptrText = $('ptr-text');
   var startY = 0;
   var pullDist = 0;
   var isPulling = false;
   var isRefreshing = false;
-  var PTR_THRESHOLD = 55; // px
+  var PTR_THRESHOLD = 50; // px
 
   window.addEventListener('touchstart', function (e) {
     if (window.scrollY === 0 && e.touches.length === 1 && !isRefreshing) {
@@ -333,16 +332,14 @@
     var currentY = e.touches[0].pageY;
     var diff = currentY - startY;
     if (diff > 0) {
-      pullDist = Math.min(Math.pow(diff, 0.82), 80);
+      pullDist = Math.min(Math.pow(diff, 0.82), 70);
       if (ptr) {
         ptr.classList.add('ptr--active');
         ptr.style.height = pullDist + 'px';
         if (pullDist >= PTR_THRESHOLD) {
           if (ptrIcon) ptrIcon.classList.add('ptr__icon--release');
-          if (ptrText) ptrText.textContent = '손을 놓으면 새로고침';
         } else {
           if (ptrIcon) ptrIcon.classList.remove('ptr__icon--release');
-          if (ptrText) ptrText.textContent = '당겨서 새로고침';
         }
       }
     }
@@ -353,16 +350,14 @@
     isPulling = false;
     if (pullDist >= PTR_THRESHOLD && !isRefreshing) {
       isRefreshing = true;
-      if (ptr) ptr.style.height = '48px';
+      if (ptr) ptr.style.height = '42px';
       if (ptrIcon) {
         ptrIcon.classList.remove('ptr__icon--release');
         ptrIcon.classList.add('ptr__icon--spin');
         ptrIcon.textContent = '↻';
       }
-      if (ptrText) ptrText.textContent = '최신 영상 업데이트 중…';
 
       load().then(function () {
-        if (ptrText) ptrText.textContent = '업데이트 완료! ⚡';
         setTimeout(function () {
           if (ptr) {
             ptr.style.height = '0px';
@@ -373,10 +368,9 @@
               ptrIcon.classList.remove('ptr__icon--spin');
               ptrIcon.textContent = '↓';
             }
-            if (ptrText) ptrText.textContent = '당겨서 새로고침';
             isRefreshing = false;
-          }, 250);
-        }, 500);
+          }, 200);
+        }, 300);
       });
     } else {
       if (ptr) {
