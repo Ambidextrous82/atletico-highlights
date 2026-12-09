@@ -5,12 +5,17 @@ on:
     - cron: "0 23 * * *"     # 08:00 KST daily
     - cron: "*/30 * * * *"   # frequent polling for fast reflection
   workflow_dispatch:
+    inputs:
+      target_branch:
+        description: 'Target branch to sync'
+        required: false
+        default: 'dev'
 
 permissions:
   contents: write
 
 concurrency:
-  group: sync-highlights
+  group: sync-highlights-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
