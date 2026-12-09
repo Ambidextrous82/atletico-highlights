@@ -4,6 +4,11 @@
   var root = document.documentElement;
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
+  // ---- Environment badge (/dev/ only) ----
+  if ($('env-badge') && /(^|\/)dev(\/|$)/.test(window.location.pathname)) {
+    $('env-badge').hidden = false;
+  }
+
   // ---- Theme (Broadcast Dark default, prefers-color-scheme support, toggleable to Light) ----
   var saved = null;
   try { saved = localStorage.getItem('theme'); } catch (e) {}

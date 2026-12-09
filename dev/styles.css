@@ -51,6 +51,13 @@ body {
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .45));
 }
 .brand__title { font-family: "Barlow Condensed", "Plus Jakarta Sans", sans-serif; font-size: 1.45rem; font-weight: 800; letter-spacing: .04em; margin: 0; line-height: 1; }
+.badge-env {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #F59E0B; color: #070914;
+  font-family: "Barlow Condensed", sans-serif; font-size: .78rem; font-weight: 800; letter-spacing: .08em;
+  padding: 2px 7px; border-radius: 6px; line-height: 1.1;
+}
+.badge-env[hidden] { display: none; }
 .status { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .chip {
   background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .12);
