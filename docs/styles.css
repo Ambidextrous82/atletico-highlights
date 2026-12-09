@@ -45,7 +45,7 @@ body {
   max-width: 1200px; margin: 0 auto; padding: 8px 16px;
   display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center;
 }
-.brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.brand { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .brand__logo {
   width: 30px; height: 30px; display: block; flex-shrink: 0;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .45));
@@ -58,18 +58,19 @@ body {
   padding: 2px 6px; border-radius: 6px; line-height: 1.1;
 }
 .badge-env[hidden] { display: none; }
-.topbar__actions { display: flex; align-items: center; gap: 2px; justify-self: end; }
+.topbar__actions { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: 2px; justify-self: end; }
 .chip {
-  grid-column: 1 / -1; justify-self: start;
+  grid-column: 1 / -1; grid-row: 2; justify-self: start;
   background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .12);
   border-radius: 999px; padding: 4px 12px; font-size: .8rem; min-height: 28px;
   display: inline-flex; gap: 6px; align-items: center;
 }
 @media (min-width: 680px) {
   .topbar__inner { display: flex; align-items: center; gap: 8px 12px; padding: 10px 16px; }
-  .brand { margin-right: auto; gap: 10px; }
+  .brand { grid-column: auto; grid-row: auto; margin-right: auto; gap: 10px; }
   .brand__logo { width: 34px; height: 34px; }
-  .chip { grid-column: auto; justify-self: auto; }
+  .topbar__actions { grid-column: auto; grid-row: auto; }
+  .chip { grid-column: auto; grid-row: auto; justify-self: auto; }
 }
 .chip__label { opacity: .8; }
 .icon-btn {
