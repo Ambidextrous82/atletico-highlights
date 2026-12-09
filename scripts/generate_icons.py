@@ -54,7 +54,14 @@ def in_shield(x: float, y: float, inset: float = 0.0) -> bool:
     return abs(x - 0.5) <= half_w
 
 
-def color_at(x: float, y: float, bg=TRANSPARENT):
+def color_at(x: float, y: float, bg=TRANSPARENT, scale: float = 1.0):
+    if scale != 1.0:
+        nx = (x - 0.5) / scale + 0.5
+        ny = (y - 0.5) / scale + 0.5
+        if nx < 0.0 or nx > 1.0 or ny < 0.0 or ny > 1.0:
+            return bg
+        x, y = nx, ny
+
     # Bottom-right play badge (drawn over shield edge)
     px, py = 0.76, 0.75
     pr = math.hypot(x - px, y - py)
@@ -98,7 +105,7 @@ def color_at(x: float, y: float, bg=TRANSPARENT):
     return RED if stripe_idx % 2 == 1 else WHITE
 
 
-def render(size: int, bg=TRANSPARENT):
+def render(size: int, bg=TRANSPARENT, scale: float = 1.0):
     rows = []
     n = SS * SS
     for j in range(size):
@@ -107,7 +114,7 @@ def render(size: int, bg=TRANSPARENT):
             r = g = b = a = 0
             for sj in range(SS):
                 for si in range(SS):
-                    c = color_at((i + (si + 0.5) / SS) / size, (j + (sj + 0.5) / SS) / size, bg)
+                    c = color_at((i + (si + 0.5) / SS) / size, (j + (sj + 0.5) / SS) / size, bg, scale=scale)
                     # Premultiply alpha for clean transparent edges
                     ca = c[3]
                     r += c[0] * ca
@@ -122,8 +129,8 @@ def render(size: int, bg=TRANSPARENT):
     return rows
 
 
-def write_png(path: Path, size: int, bg=TRANSPARENT):
-    raw = b"".join(render(size, bg))
+def write_png(path: Path, size: int, bg=TRANSPARENT, scale: float = 1.0):
+    raw = b"".join(render(size, bg, scale=scale))
 
     def chunk(tag, data):
         c = struct.pack(">I", len(data)) + tag + data
@@ -139,7 +146,9 @@ def write_png(path: Path, size: int, bg=TRANSPARENT):
 
 if __name__ == "__main__":
     out = Path(__file__).resolve().parent.parent / "docs" / "icons"
-    write_png(out / "icon-192.png", 192, TRANSPARENT)
-    write_png(out / "icon-512.png", 512, TRANSPARENT)
-    # iOS turns transparent apple-touch-icon into black, so keep solid dark navy background
-    write_png(out / "apple-touch-icon.png", 180, IOS_BG)
+    # scale=0.66 ensures the shield fits within the 80% circle safe zone for Android maskable icons
+    write_png(out / "icon-192.png", 192, TRANSPARENT, scale=0.66)
+    write_png(out / "icon-512.png", 512, TRANSPARENT, scale=0.66)
+    # iOS turns transparent apple-touch-icon into black, so keep solid dark navy background with safe margin
+    write_png(out / "apple-touch-icon.png", 180, IOS_BG, scale=0.70)
+    write_png(out / "favicon-crest.png", 192, TRANSPARENT, scale=0.88)

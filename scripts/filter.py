@@ -27,7 +27,8 @@ EXCLUDE_TITLE_RE = re.compile(
 EXCLUDE_URL_RE = re.compile(r"/shorts/", re.IGNORECASE)
 
 VS_RE = re.compile(r"\bvs\.?(?=\W|$)", re.IGNORECASE)
-SCORE_RE = re.compile(r"(?<!\d)(\d{1,2})\s*-\s*(\d{1,2})(?!\d)")
+SEASON_RE = re.compile(r"\b\d{2,4}[-/]\d{2,4}\b")
+SCORE_RE = re.compile(r"(?<!\d)([0-9]|1[0-2])\s*-\s*([0-9]|1[0-2])(?!\d)")
 KEYWORD_RE = re.compile(r"\b(?:highlights|resumen)\b", re.IGNORECASE)
 
 # (regex, display label) - first match wins, so order matters.
@@ -41,7 +42,12 @@ COMPETITIONS = [
     (re.compile(r"\b(?:friendly|amistoso)\b", re.IGNORECASE), "Friendly"),
 ]
 
-COUPANG_EXCLUDE_RE = re.compile(r"(?:#shorts|예고|노리는|프리뷰|인터뷰|직캠)", re.IGNORECASE)
+COUPANG_EXCLUDE_RE = re.compile(
+    r"(?:#shorts|예고|노리는|프리뷰|인터뷰|직캠"
+    r"|라민\s*야말|Lamine\s+Yamal|레반도프스키|Lewandowski"
+    r"|비니시우스|Vin[ií]cius|음바페|Mbapp[eé]|벨링엄|Bellingham|하피냐|Raphinha)",
+    re.IGNORECASE,
+)
 COUPANG_ATLETI_RE = re.compile(r"(?:아틀레티코|AT\.?\s*마드리드|AT\.?\s*Madrid|Atl[eé]tico)", re.IGNORECASE)
 COUPANG_KANGIN_RE = re.compile(r"(?:이강인|Lee\s+Kang-?in)", re.IGNORECASE)
 COUPANG_HL_RE = re.compile(r"(?:\bhighlights?\b|하이라이트)", re.IGNORECASE)
@@ -56,7 +62,8 @@ class Classification:
 
 
 def extract_score(title: str) -> Optional[str]:
-    m = SCORE_RE.search(title or "")
+    cleaned = SEASON_RE.sub("", title or "")
+    m = SCORE_RE.search(cleaned)
     return f"{m.group(1)}-{m.group(2)}" if m else None
 
 
@@ -74,12 +81,12 @@ def is_highlight(title: str, url: str = "", source: str = "atletico") -> bool:
     if source == "coupang":
         if COUPANG_EXCLUDE_RE.search(title):
             return False
-        if COUPANG_KANGIN_RE.search(title) and (COUPANG_HL_RE.search(title) or COUPANG_SCENE_RE.search(title)):
+        if COUPANG_KANGIN_RE.search(title) and COUPANG_ATLETI_RE.search(title) and (COUPANG_HL_RE.search(title) or COUPANG_SCENE_RE.search(title)):
             return True
         if COUPANG_ATLETI_RE.search(title) and COUPANG_HL_RE.search(title):
             return True
         return False
-    return bool(VS_RE.search(title) or SCORE_RE.search(title) or KEYWORD_RE.search(title))
+    return bool(VS_RE.search(title) or extract_score(title) is not None or KEYWORD_RE.search(title))
 
 
 def classify(title: str, url: str = "", source: str = "atletico") -> Classification:

@@ -63,7 +63,9 @@ def load_data(path: Path, now: datetime) -> dict:
 
 def write_data(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    temp_path = path.with_suffix(".tmp")
+    temp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    temp_path.replace(path)
 
 
 _ROUND_RE = re.compile(r"(?:MD|Round\s*|J)(\d+)|(\d+)R\b", re.IGNORECASE)
