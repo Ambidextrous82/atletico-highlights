@@ -289,7 +289,8 @@
         submittedAt: new Date().toISOString()
       };
 
-      fetch('/api/bug-reports', {
+      var apiBase = /^\/dev(\/|$)/.test(window.location.pathname) ? '/dev' : '';
+      fetch(apiBase + '/api/bug-reports', {
         method: 'POST',
         headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)

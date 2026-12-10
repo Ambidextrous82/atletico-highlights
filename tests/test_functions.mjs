@@ -197,3 +197,70 @@ test("full bug report + admin login/list/update/delete/logout lifecycle", async 
   assert.equal(logoutRes.status, 200);
   assert.match(logoutRes.headers.get("Set-Cookie") || "", /Max-Age=0/i);
 });
+
+test("/dev proxy redirects /dev and /dev/admin, forwards assets and APIs, rewrites Location, and prevents loops", async () => {
+  const { onRequest: devProxy } = await import("../functions/dev/[[path]].js");
+
+  // 1. /dev -> 302 /dev/
+  const r1 = await devProxy({
+    request: new Request("https://atletico-highlights.pages.dev/dev?foo=1"),
+    env: {},
+  });
+  assert.equal(r1.status, 302);
+  assert.equal(r1.headers.get("Location"), "/dev/?foo=1");
+
+  // 2. /dev/admin -> 302 /dev/admin/
+  const r2 = await devProxy({
+    request: new Request("https://atletico-highlights.pages.dev/dev/admin"),
+    env: {},
+  });
+  assert.equal(r2.status, 302);
+  assert.equal(r2.headers.get("Location"), "/dev/admin/");
+
+  // 3. /dev/api/bug-reports POST forwards method, body, cookie, and preserves Set-Cookie + rewrites Location
+  let capturedUrl = null;
+  let capturedInit = null;
+  const mockFetch = async (u, init) => {
+    capturedUrl = u;
+    capturedInit = init;
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 201,
+      headers: {
+        "Content-Type": "application/json",
+        "Set-Cookie": "atleti_admin_session=abc; Path=/; HttpOnly",
+        Location: "https://dev.atletico-highlights.pages.dev/admin/",
+      },
+    });
+  };
+
+  const r3 = await devProxy({
+    request: new Request("https://atletico-highlights.pages.dev/dev/api/bug-reports?x=1", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: "a=1" },
+      body: JSON.stringify({ message: "hi" }),
+    }),
+    env: {},
+    fetchImpl: mockFetch,
+  });
+  assert.equal(capturedUrl, "https://dev.atletico-highlights.pages.dev/api/bug-reports?x=1");
+  assert.equal(capturedInit.method, "POST");
+  assert.equal(capturedInit.headers.get("X-Dev-Proxy"), "1");
+  assert.equal(r3.status, 201);
+  assert.equal(r3.headers.get("Location"), "/dev/admin/");
+  assert.match(r3.headers.get("Set-Cookie") || "", /atleti_admin_session=abc/);
+  assert.equal(r3.headers.get("X-Served-By"), "cf-dev-proxy");
+
+  // 4. Loop guard: direct request on dev preview host falls through to next()
+  let nextCalled = false;
+  const r4 = await devProxy({
+    request: new Request("https://dev.atletico-highlights.pages.dev/dev/"),
+    env: {},
+    next: () => {
+      nextCalled = true;
+      return new Response("fallthrough", { status: 404 });
+    },
+  });
+  assert.equal(nextCalled, true);
+  assert.equal(r4.status, 404);
+});
+

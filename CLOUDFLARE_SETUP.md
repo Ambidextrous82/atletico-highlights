@@ -40,7 +40,8 @@ Cloudflare Pages 프로젝트 → **Settings → Variables and Secrets → Add**
 ## 4. 설정 후 재배포 및 동작 확인
 환경변수·KV 바인딩을 추가한 뒤 최신 배포를 1회 **Retry deployment** 하거나 새 커밋을 푸시하면 즉시 적용됩니다.
 
-- **개발계 앱**: `https://dev.<project>.pages.dev/` (상단 `DEV` 배지 + 우측 상단 버그 아이콘으로 제보 접수)
-- **개발계 관리자 페이지**: `https://dev.<project>.pages.dev/admin` (`ADMIN_PASSWORD` 로그인 후 제보 목록·상태 변경·메모·삭제 관리)
-- **운영계 앱**: `https://<project>.pages.dev/`
+- **운영계 앱**: `https://atletico-highlights.pages.dev/`
+- **운영계 관리자 페이지**: `https://atletico-highlights.pages.dev/admin`
+- **개발계 앱**: `https://atletico-highlights.pages.dev/dev/` *(Cloudflare Pages Function 프록시 [`functions/dev/[[path]].js`](functions/dev/%5B%5Bpath%5D%5D.js)가 `dev` 프리뷰 배포를 실시간 서빙)*
+- **개발계 관리자 페이지**: `https://atletico-highlights.pages.dev/dev/admin/`
 - **자동 하이라이트 수집**: GitHub Actions([sync-highlights.yml](.github/workflows/sync-highlights.yml))가 30분마다 및 매일 08:00 KST에 `main`·`dev` 양쪽의 `docs/data/highlights.json`을 갱신하며, 푸시 직후 Cloudflare Pages가 자동 재배포합니다.
