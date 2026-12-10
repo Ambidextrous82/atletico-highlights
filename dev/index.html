@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=17">
+  <link rel="stylesheet" href="styles.css?v=18">
   <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" crossorigin="anonymous" defer></script>
 </head>
 <body>
@@ -89,14 +89,24 @@
         </div>
 
         <div class="menu-wrap">
-          <button id="more-toggle" class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu" aria-label="더보기 메뉴" title="더보기">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <circle cx="12" cy="5" r="2"/>
-              <circle cx="12" cy="12" r="2"/>
-              <circle cx="12" cy="19" r="2"/>
+          <button id="more-toggle" class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu" aria-label="메뉴" title="메뉴">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="18" x2="20" y2="18"/>
             </svg>
           </button>
           <div id="more-menu" class="popover-menu" role="menu" hidden>
+            <button id="menu-install" class="popover-menu__item" type="button" role="menuitem" hidden>
+              <span class="popover-menu__icon popover-menu__icon--install" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </span>
+              <span class="popover-menu__label">홈 화면에 앱 설치</span>
+            </button>
             <button id="theme-toggle" class="popover-menu__item" type="button" role="menuitem" aria-label="테마 전환">
               <span class="popover-menu__icon" aria-hidden="true">◐</span>
               <span id="theme-toggle-label" class="popover-menu__label">라이트 모드로 전환</span>
@@ -126,7 +136,7 @@
   </header>
 
   <div id="install-banner" class="install-banner" hidden>
-    <span id="install-text">홈 화면에 추가하면 앱처럼 열 수 있어요.</span>
+    <span id="install-text" class="install-banner__text">홈 화면에 추가해 앱처럼 보세요</span>
     <button id="install-action" class="install-action-btn" type="button" hidden>앱 설치</button>
     <button id="install-close" class="icon-btn" type="button" aria-label="안내 닫기">✕</button>
   </div>
@@ -171,8 +181,24 @@
     </div>
   </dialog>
 
+  <dialog id="install-modal" class="modal" aria-labelledby="install-modal-title">
+    <div class="modal__card">
+      <div class="modal__header">
+        <h2 id="install-modal-title" class="modal__title">홈 화면에 앱 설치</h2>
+        <button id="install-modal-close" class="icon-btn" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal__form">
+        <p id="install-modal-desc" class="modal__desc"></p>
+        <ol id="install-steps" class="install-steps"></ol>
+        <div class="modal__actions">
+          <button id="install-open-chrome" class="btn btn--submit" type="button" hidden>Chrome에서 열기</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>
