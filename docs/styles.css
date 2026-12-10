@@ -61,7 +61,7 @@ body {
 .topbar__actions { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: 4px; justify-self: end; flex-shrink: 0; }
 .chip {
   grid-column: 1 / -1; grid-row: 2; justify-self: start;
-  background: transparent; border: 0; padding: 0; min-height: auto;
+  background: transparent; border: 0; padding: 0 0 0 44px; min-height: auto;
   color: rgba(203, 213, 225, .52); font-size: .68rem; font-weight: 500; line-height: 1.25;
   letter-spacing: .01em; display: inline-flex; gap: 5px; align-items: center;
 }
@@ -70,7 +70,7 @@ body {
   .brand { grid-column: auto; grid-row: auto; margin-right: auto; gap: 10px; }
   .brand__logo { width: 34px; height: 34px; }
   .topbar__actions { grid-column: auto; grid-row: auto; }
-  .chip { grid-column: auto; grid-row: auto; justify-self: auto; font-size: .72rem; }
+  .chip { grid-column: auto; grid-row: auto; justify-self: auto; padding-left: 0; font-size: .72rem; }
 }
 .chip__label { opacity: .82; }
 .icon-btn {
