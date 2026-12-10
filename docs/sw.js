@@ -4,13 +4,13 @@ const CACHE = "atleti-shell-v15";
 const SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=12",
+  "./styles.css?v=13",
   "./app.js?v=11",
-  "./manifest.webmanifest?v=8",
-  "./icons/favicon-crest.png?v=8",
-  "./icons/icon-192.png?v=8",
+  "./manifest.webmanifest?v=9",
+  "./icons/favicon-crest.png?v=9",
+  "./icons/icon-192.png?v=9",
   "./icons/icon-512.png",
-  "./icons/apple-touch-icon.png?v=8",
+  "./icons/apple-touch-icon.png?v=9",
 ];
 
 self.addEventListener("install", (event) => {

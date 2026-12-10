@@ -146,9 +146,9 @@ def write_png(path: Path, size: int, bg=TRANSPARENT, scale: float = 1.0):
 
 if __name__ == "__main__":
     out = Path(__file__).resolve().parent.parent / "docs" / "icons"
-    # scale=0.66 ensures the shield fits within the 80% circle safe zone for Android maskable icons
-    write_png(out / "icon-192.png", 192, TRANSPARENT, scale=0.66)
-    write_png(out / "icon-512.png", 512, TRANSPARENT, scale=0.66)
-    # iOS turns transparent apple-touch-icon into black, so keep solid dark navy background with safe margin
-    write_png(out / "apple-touch-icon.png", 180, IOS_BG, scale=0.70)
-    write_png(out / "favicon-crest.png", 192, TRANSPARENT, scale=0.88)
+    # Solid dark navy background + scale=0.58 ensures the full shield fits inside circular Android/iOS masks without clipping
+    write_png(out / "icon-192.png", 192, IOS_BG, scale=0.58)
+    write_png(out / "icon-512.png", 512, IOS_BG, scale=0.58)
+    write_png(out / "apple-touch-icon.png", 180, IOS_BG, scale=0.62)
+    # Topbar logo & browser favicon: transparent full-scale crest matching production
+    write_png(out / "favicon-crest.png", 192, TRANSPARENT, scale=1.0)
