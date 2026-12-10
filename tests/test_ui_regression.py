@@ -95,4 +95,13 @@ def test_og_and_kakao_share_present():
     assert (DOCS / "icons" / "og-banner.png").exists()
 
 
+def test_install_banner_no_confusing_three_dots():
+    html = _read("index.html")
+    js = _read("app.js")
+    assert "브라우저 메뉴 ⋮" not in js
+    assert 'id="install-modal"' in html
+    assert 'id="install-action"' in html
+
+
+
 
