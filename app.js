@@ -29,10 +29,11 @@
     if (metaTheme) {
       metaTheme.setAttribute('content', theme === 'light' ? '#141833' : '#070914');
     }
+    var nextLabel = theme === 'light' ? '다크 모드로 전환' : '라이트 모드로 전환';
     var btn = $('theme-toggle');
-    if (btn) {
-      btn.setAttribute('aria-label', theme === 'light' ? '다크 모드로 전환' : '라이트 모드로 전환');
-    }
+    if (btn) btn.setAttribute('aria-label', nextLabel);
+    var lbl = $('theme-toggle-label');
+    if (lbl) lbl.textContent = nextLabel;
   }
   updateThemeMeta(currentTheme);
 
@@ -332,6 +333,156 @@
     });
   }
 
+  // ---- Toast helper ----
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 2200);
+  }
+
+  // ---- Topbar Popover Menus (Share + More) ----
+  var menus = [
+    { btn: $('share-toggle'), menu: $('share-menu') },
+    { btn: $('more-toggle'), menu: $('more-menu') }
+  ];
+
+  function closeAllMenus() {
+    menus.forEach(function (m) {
+      if (m.menu) m.menu.hidden = true;
+      if (m.btn) m.btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  menus.forEach(function (entry) {
+    if (!entry.btn || !entry.menu) return;
+    entry.btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var willOpen = entry.menu.hidden;
+      closeAllMenus();
+      if (willOpen) {
+        entry.menu.hidden = false;
+        entry.btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+    entry.menu.addEventListener('click', function (e) { e.stopPropagation(); });
+  });
+
+  document.addEventListener('click', closeAllMenus);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeAllMenus();
+  });
+
+  if ($('theme-toggle')) {
+    $('theme-toggle').addEventListener('click', closeAllMenus);
+  }
+  if ($('bug-toggle')) {
+    $('bug-toggle').addEventListener('click', closeAllMenus);
+  }
+
+  // ---- Share Actions (1: Link Copy, 2: KakaoTalk SDK Feed CTA, 3: Native Share) ----
+  var KAKAO_JS_KEY = '4686e8a4c9c2663d7705d11f9da96246';
+  var shareOrigin = 'https://atletico-highlights.pages.dev';
+  var shareUrl = shareOrigin + '/';
+
+  function copyLink(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return false; });
+    }
+    return Promise.resolve(false);
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  var shareLinkBtn = $('share-link');
+  if (shareLinkBtn) {
+    shareLinkBtn.addEventListener('click', function () {
+      closeAllMenus();
+      copyLink(shareUrl).then(function (ok) {
+        if (!ok) ok = legacyCopy(shareUrl);
+        showToast(ok ? '✓ 링크가 복사되었습니다!' : '링크: ' + shareUrl);
+      });
+    });
+  }
+
+  var shareKakaoBtn = $('share-kakao');
+  if (shareKakaoBtn) {
+    shareKakaoBtn.addEventListener('click', function () {
+      closeAllMenus();
+      var isDevPath = /^\/dev(\/|$)/.test(window.location.pathname);
+      var bannerUrl = shareOrigin + (isDevPath ? '/dev' : '') + '/icons/og-banner.png?v=2';
+
+      try {
+        if (window.Kakao) {
+          if (!window.Kakao.isInitialized()) {
+            window.Kakao.init(KAKAO_JS_KEY);
+          }
+          window.Kakao.Share.sendDefault({
+            objectType: 'feed',
+            content: {
+              title: 'Atleti Highlights',
+              description: '아틀레티코 마드리드 공식 채널 · 쿠팡플레이 · SPOTV 경기 하이라이트 모음',
+              imageUrl: bannerUrl,
+              imageWidth: 1200,
+              imageHeight: 630,
+              link: {
+                mobileWebUrl: shareUrl,
+                webUrl: shareUrl
+              }
+            },
+            buttons: [
+              {
+                title: '하이라이트 보기',
+                link: {
+                  mobileWebUrl: shareUrl,
+                  webUrl: shareUrl
+                }
+              }
+            ]
+          });
+          return;
+        }
+      } catch (err) {
+        // Fall through to link copy fallback
+      }
+
+      copyLink(shareUrl).then(function (ok) {
+        if (!ok) ok = legacyCopy(shareUrl);
+        showToast('카카오톡 SDK를 불러오지 못해 링크를 복사했습니다.');
+      });
+    });
+  }
+
+  var shareNativeBtn = $('share-native');
+  if (shareNativeBtn && navigator.share) {
+    shareNativeBtn.hidden = false;
+    shareNativeBtn.addEventListener('click', function () {
+      closeAllMenus();
+      navigator.share({
+        title: 'Atleti Highlights',
+        text: '아틀레티코 마드리드 경기 하이라이트 모음',
+        url: shareUrl
+      }).catch(function () {});
+    });
+  }
 
   // ---- Silent pull to refresh ----
   var startY = 0;
