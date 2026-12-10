@@ -42,8 +42,8 @@ body {
   position: sticky; top: 0; z-index: 10;
 }
 .topbar__inner {
-  max-width: 1200px; margin: 0 auto; padding: 8px 16px;
-  display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center;
+  max-width: 1200px; margin: 0 auto; padding: 7px 16px 6px;
+  display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; align-items: center;
 }
 .brand { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand__logo {
@@ -61,18 +61,18 @@ body {
 .topbar__actions { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: 4px; justify-self: end; flex-shrink: 0; }
 .chip {
   grid-column: 1 / -1; grid-row: 2; justify-self: start;
-  background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .12);
-  border-radius: 999px; padding: 4px 12px; font-size: .8rem; min-height: 28px;
-  display: inline-flex; gap: 6px; align-items: center;
+  background: transparent; border: 0; padding: 0; min-height: auto;
+  color: rgba(203, 213, 225, .52); font-size: .68rem; font-weight: 500; line-height: 1.25;
+  letter-spacing: .01em; display: inline-flex; gap: 5px; align-items: center;
 }
 @media (min-width: 680px) {
   .topbar__inner { display: flex; align-items: center; gap: 8px 12px; padding: 10px 16px; }
   .brand { grid-column: auto; grid-row: auto; margin-right: auto; gap: 10px; }
   .brand__logo { width: 34px; height: 34px; }
   .topbar__actions { grid-column: auto; grid-row: auto; }
-  .chip { grid-column: auto; grid-row: auto; justify-self: auto; }
+  .chip { grid-column: auto; grid-row: auto; justify-self: auto; font-size: .72rem; }
 }
-.chip__label { opacity: .8; }
+.chip__label { opacity: .82; }
 .icon-btn {
   min-width: 40px; min-height: 40px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 10px;
   background: rgba(255, 255, 255, .06); color: inherit; font-size: 1.05rem; cursor: pointer;
