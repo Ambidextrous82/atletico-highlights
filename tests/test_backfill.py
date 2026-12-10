@@ -51,7 +51,7 @@ def test_only_new_highlights_added_no_duplicates(tmp_path):
     assert ids == ["new1"]
     item = data["highlights"][0]
     assert item["url"] == "https://www.youtube.com/watch?v=new1"
-    assert item["thumbnail_url"] == "https://i.ytimg.com/vi/new1/hqdefault.jpg"
+    assert item["thumbnail_url"] == "https://i.ytimg.com/vi/new1/maxresdefault.jpg"
     assert item["published_at"] == "2026-12-03T18:45:00Z"
 
 
