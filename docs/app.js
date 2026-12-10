@@ -384,7 +384,7 @@
   }
 
   // ---- Share Actions (1: Link Copy, 2: KakaoTalk SDK Feed CTA, 3: Native Share) ----
-  var KAKAO_JS_KEY = '4686e8a4c9c2663d7705d11f9da96246';
+  var KAKAO_JS_KEY = '39fe99ffcb13666d7d7d65a8bb715f62';
   var shareOrigin = 'https://atletico-highlights.pages.dev';
   var shareUrl = shareOrigin + '/';
 
