@@ -69,3 +69,13 @@ def test_manifest_separates_any_and_maskable_icons():
     assert "maskable" in purposes
     assert "any maskable" not in purposes
 
+
+def test_admin_page_present_and_safe():
+    admin_html = _read("admin/index.html")
+    admin_js = _read("admin/admin.js")
+    assert 'content="noindex, nofollow"' in admin_html
+    assert "innerHTML" not in admin_js
+    for tag in ("<iframe", "<video", "<embed"):
+        assert tag not in admin_html.lower()
+        assert tag not in admin_js.lower()
+

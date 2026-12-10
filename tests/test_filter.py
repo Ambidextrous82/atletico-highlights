@@ -43,6 +43,7 @@ def test_highlights_pass(title):
         "Eibar 1-3 Atlético de Madrid Femenino | HIGHLIGHTS - Liga F, MD12",
         "Ibiza 3-0 Atlético Madrileño | HIGHLIGHTS, 26/27 1ªRFEF - MD14",
         "Club América 1-3 Atlético de Madrid Legends | HIGHLIGHTS",
+    "[26/27 UEFA 유스리그] PSV vs AT 마드리드 하이라이트｜SPOTV FOOTBALL",
     ],
 )
 def test_non_highlights_blocked(title):
@@ -76,6 +77,8 @@ def test_word_boundary_does_not_exclude():
 def test_extraction():
     assert extract_score("Elche 2 - 3 Atlético de Madrid | HIGHLIGHTS") == "2-3"
     assert extract_score("LaLiga 2025-26 preview") is None
+    assert extract_score("26-27 LaLiga | Atlético de Madrid vs Real Madrid") is None
+    assert extract_score("2026-27 SeasonMD14") is None
     assert extract_competition("Atlético vs Inter | UCL") == "UCL"
     assert extract_competition("Atlético vs Inter | UEFA Champions League") == "UCL"
     assert extract_competition("Atlético vs Girona | LALIGA EA SPORTS") == "LaLiga"
@@ -108,6 +111,8 @@ def test_coupang_highlights_pass(title):
     [
         "리그 4호골 노리는 이강인 l AT. 마드리드 vs 레알 베티스 l 쿠팡플레이",
         "[라리가] 23R 바르셀로나 vs AT. 마드리드 라민 야말 주요장면",
+        "[La Liga] 23R Barcelona vs. AT. Madrid Lamine Yamal Highlights",
+        "[A매치] 대한민국 vs 요르단 이강인 주요장면",
         "Barcelona vs. AT. Madrid Preview | Coupang Play",
         "[NBA] 유타 vs 포틀랜드 스쿳 핸더슨 주요장면",
         "[라리가] 14R 레알 마드리드 vs 세비야 2분 하이라이트",
