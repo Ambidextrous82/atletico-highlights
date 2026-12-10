@@ -85,9 +85,14 @@ def test_og_and_kakao_share_present():
     js = _read("app.js")
     assert 'property="og:image"' in html
     assert "og-banner.png" in html
+    assert 'id="share-toggle"' in html
+    assert 'id="share-link"' in html
     assert 'id="share-kakao"' in html
+    assert 'id="more-toggle"' in html
+    assert html.index('id="share-link"') < html.index('id="share-kakao"')
     assert "Kakao.Share.sendDefault" in js
     assert "하이라이트 보기" in js
     assert (DOCS / "icons" / "og-banner.png").exists()
+
 
 
