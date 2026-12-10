@@ -1,11 +1,11 @@
 /* Light service worker: network-first for both data and app shell so HTML/JS
    versions never go out of sync, with cache fallback when offline. */
-const CACHE = "atleti-shell-v17";
+const CACHE = "atleti-shell-v18";
 const SHELL = [
   "./",
   "./index.html",
   "./styles.css?v=13",
-  "./app.js?v=12",
+  "./app.js?v=13",
   "./manifest.webmanifest?v=11",
   "./icons/favicon-crest.png?v=10",
   "./icons/icon-192.png?v=10",
@@ -38,7 +38,14 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // thumbnails etc. go straight to network
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) return;
+  const swScopePath = self.registration ? new URL(self.registration.scope).pathname : "/";
+  if (
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/admin") ||
+    url.pathname.startsWith("/dev/api/") ||
+    url.pathname.startsWith("/dev/admin")
+  ) return;
+  if (swScopePath === "/" && (url.pathname === "/dev" || url.pathname.startsWith("/dev/"))) return;
 
   if (url.pathname.endsWith("/data/highlights.json")) {
     event.respondWith(
