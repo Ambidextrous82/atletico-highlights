@@ -79,3 +79,15 @@ def test_admin_page_present_and_safe():
         assert tag not in admin_html.lower()
         assert tag not in admin_js.lower()
 
+
+def test_og_and_kakao_share_present():
+    html = _read("index.html")
+    js = _read("app.js")
+    assert 'property="og:image"' in html
+    assert "og-banner.png" in html
+    assert 'id="share-kakao"' in html
+    assert "Kakao.Share.sendDefault" in js
+    assert "하이라이트 보기" in js
+    assert (DOCS / "icons" / "og-banner.png").exists()
+
+

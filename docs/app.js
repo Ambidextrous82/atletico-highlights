@@ -332,6 +332,63 @@
     });
   }
 
+  // ---- KakaoTalk Share (Feed template with CTA button) ----
+  var KAKAO_JS_KEY = '4686e8a4c9c2663d7705d11f9da96246';
+  var shareKakaoBtn = $('share-kakao');
+  if (shareKakaoBtn) {
+    shareKakaoBtn.addEventListener('click', function () {
+      var shareOrigin = 'https://atletico-highlights.pages.dev';
+      var isDevPath = /^\/dev(\/|$)/.test(window.location.pathname);
+      var shareUrl = shareOrigin + '/';
+      var bannerUrl = shareOrigin + (isDevPath ? '/dev' : '') + '/icons/og-banner.png?v=1';
+
+      try {
+        if (window.Kakao) {
+          if (!window.Kakao.isInitialized()) {
+            window.Kakao.init(KAKAO_JS_KEY);
+          }
+          window.Kakao.Share.sendDefault({
+            objectType: 'feed',
+            content: {
+              title: 'Atleti Highlights',
+              description: '아틀레티코 마드리드 공식 채널 · 쿠팡플레이 · SPOTV 경기 하이라이트 모음',
+              imageUrl: bannerUrl,
+              imageWidth: 1200,
+              imageHeight: 630,
+              link: {
+                mobileWebUrl: shareUrl,
+                webUrl: shareUrl
+              }
+            },
+            buttons: [
+              {
+                title: '하이라이트 보기',
+                link: {
+                  mobileWebUrl: shareUrl,
+                  webUrl: shareUrl
+                }
+              }
+            ]
+          });
+          return;
+        }
+      } catch (err) {
+        // Fall through to native share / clipboard fallback
+      }
+
+      if (navigator.share) {
+        navigator.share({
+          title: 'Atleti Highlights',
+          text: '아틀레티코 마드리드 경기 하이라이트 모음',
+          url: shareUrl
+        }).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(function () {
+          window.alert('링크가 복사되었습니다: ' + shareUrl);
+        }).catch(function () {});
+      }
+    });
+  }
 
   // ---- Silent pull to refresh ----
   var startY = 0;
