@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
   <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" crossorigin="anonymous" defer></script>
 </head>
 <body>
@@ -39,27 +39,89 @@
       </div>
       <span class="chip" aria-live="polite"><span class="chip__label">마지막 업데이트</span> <span id="last-checked">불러오는 중…</span></span>
       <div class="topbar__actions">
-        <button id="share-kakao" class="icon-btn" type="button" aria-label="카카오톡 공유" title="카카오톡 공유">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.85 5.31 4.64 6.72-.16.58-.58 2.1-.67 2.43-.11.41.15.4.32.29.13-.09 2.09-1.42 2.94-2 .89.13 1.81.2 2.77.2 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/>
-          </svg>
-        </button>
-        <button id="theme-toggle" class="icon-btn" type="button" aria-label="테마 전환">◐</button>
-        <button id="bug-toggle" class="icon-btn" type="button" aria-haspopup="dialog" aria-label="버그 리포트" title="버그 리포트">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m8 2 1.88 1.88"/>
-            <path d="M14.12 3.88 16 2"/>
-            <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/>
-            <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/>
-            <path d="M12 20v-9"/>
-            <path d="M6.53 9C4.6 8.8 3 7.1 3 5"/>
-            <path d="M6 13H2"/>
-            <path d="M3 21c0-2.1 1.7-3.9 3.8-4"/>
-            <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/>
-            <path d="M22 13h-4"/>
-            <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/>
-          </svg>
-        </button>
+        <div class="menu-wrap">
+          <button id="share-toggle" class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="share-menu" aria-label="공유" title="공유">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+          </button>
+          <div id="share-menu" class="popover-menu" role="menu" hidden>
+            <button id="share-link" class="popover-menu__item" type="button" role="menuitem">
+              <span class="popover-menu__icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+              </span>
+              <span class="popover-menu__text">
+                <strong>링크 복사</strong>
+                <small>URL 바로 공유</small>
+              </span>
+            </button>
+            <button id="share-kakao" class="popover-menu__item" type="button" role="menuitem">
+              <span class="popover-menu__icon popover-menu__icon--kakao" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.85 5.31 4.64 6.72-.16.58-.58 2.1-.67 2.43-.11.41.15.4.32.29.13-.09 2.09-1.42 2.94-2 .89.13 1.81.2 2.77.2 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/>
+                </svg>
+              </span>
+              <span class="popover-menu__text">
+                <strong>카카오톡으로 공유</strong>
+                <small>하이라이트 카드 전송</small>
+              </span>
+            </button>
+            <button id="share-native" class="popover-menu__item" type="button" role="menuitem" hidden>
+              <span class="popover-menu__icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                  <polyline points="16 6 12 2 8 6"/>
+                  <line x1="12" y1="2" x2="12" y2="15"/>
+                </svg>
+              </span>
+              <span class="popover-menu__text">
+                <strong>다른 앱으로 공유</strong>
+                <small>기기 공유 메뉴 열기</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="menu-wrap">
+          <button id="more-toggle" class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu" aria-label="더보기 메뉴" title="더보기">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="12" cy="5" r="2"/>
+              <circle cx="12" cy="12" r="2"/>
+              <circle cx="12" cy="19" r="2"/>
+            </svg>
+          </button>
+          <div id="more-menu" class="popover-menu" role="menu" hidden>
+            <button id="theme-toggle" class="popover-menu__item" type="button" role="menuitem" aria-label="테마 전환">
+              <span class="popover-menu__icon" aria-hidden="true">◐</span>
+              <span id="theme-toggle-label" class="popover-menu__label">라이트 모드로 전환</span>
+            </button>
+            <button id="bug-toggle" class="popover-menu__item" type="button" role="menuitem" aria-haspopup="dialog" aria-label="버그 리포트">
+              <span class="popover-menu__icon popover-menu__icon--bug" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m8 2 1.88 1.88"/>
+                  <path d="M14.12 3.88 16 2"/>
+                  <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/>
+                  <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/>
+                  <path d="M12 20v-9"/>
+                  <path d="M6.53 9C4.6 8.8 3 7.1 3 5"/>
+                  <path d="M6 13H2"/>
+                  <path d="M3 21c0-2.1 1.7-3.9 3.8-4"/>
+                  <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/>
+                  <path d="M22 13h-4"/>
+                  <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/>
+                </svg>
+              </span>
+              <span class="popover-menu__label">버그 리포트 &amp; 제안</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -107,6 +169,8 @@
     </div>
   </dialog>
 
-  <script src="app.js?v=14"></script>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js?v=15"></script>
 </body>
 </html>
