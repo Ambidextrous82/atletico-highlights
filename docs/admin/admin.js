@@ -2,6 +2,7 @@
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
+  var apiBase = /^\/dev(\/|$)/.test(window.location.pathname) ? '/dev' : '';
   var state = {
     reports: [],
     counts: { total: 0, open: 0, reviewing: 0, resolved: 0 },
@@ -152,7 +153,7 @@
       function saveUpdate() {
         saveBtn.disabled = true;
         saveBtn.textContent = '저장 중…';
-        fetch('/api/admin/reports/' + encodeURIComponent(report.id), {
+        fetch(apiBase + '/api/admin/reports/' + encodeURIComponent(report.id), {
           method: 'PATCH',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
@@ -184,7 +185,7 @@
       delBtn.addEventListener('click', function () {
         if (!window.confirm('이 버그 리포트를 삭제할까요?')) return;
         delBtn.disabled = true;
-        fetch('/api/admin/reports/' + encodeURIComponent(report.id), {
+        fetch(apiBase + '/api/admin/reports/' + encodeURIComponent(report.id), {
           method: 'DELETE',
           credentials: 'same-origin'
         })
@@ -217,7 +218,7 @@
 
   function loadReports() {
     setStatusLine('버그 리포트를 불러오는 중…');
-    return fetch('/api/admin/reports', { credentials: 'same-origin', cache: 'no-store' })
+    return fetch(apiBase + '/api/admin/reports', { credentials: 'same-origin', cache: 'no-store' })
       .then(function (res) {
         if (res.status === 401) {
           showLoginView();
@@ -242,7 +243,7 @@
   }
 
   function init() {
-    fetch('/api/admin/me', { credentials: 'same-origin', cache: 'no-store' })
+    fetch(apiBase + '/api/admin/me', { credentials: 'same-origin', cache: 'no-store' })
       .then(function (res) {
         if (!res.ok) throw new Error('API_UNAVAILABLE');
         return res.json();
@@ -278,7 +279,7 @@
     btn.disabled = true;
     btn.textContent = '로그인 중…';
 
-    fetch('/api/admin/login', {
+    fetch(apiBase + '/api/admin/login', {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
@@ -306,7 +307,7 @@
   });
 
   $('logout-btn').addEventListener('click', function () {
-    fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' })
+    fetch(apiBase + '/api/admin/logout', { method: 'POST', credentials: 'same-origin' })
       .finally(function () {
         state.reports = [];
         showLoginView();
