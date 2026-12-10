@@ -4,14 +4,43 @@
   var root = document.documentElement;
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
-  // ---- Theme (Broadcast Dark default, toggleable to Light) ----
+  // ---- Environment detection (Cloudflare Pages dev/preview, localhost, or /dev/) ----
+  var host = window.location.hostname || '';
+  var isDevEnv =
+    /(^|\/)dev(\/|$)/.test(window.location.pathname) ||
+    host.indexOf('dev.') === 0 ||
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    (/\.pages\.dev$/i.test(host) && host.split('.').length >= 4);
+  if ($('env-badge') && isDevEnv) {
+    $('env-badge').hidden = false;
+  }
+  var storagePrefix = isDevEnv ? 'dev:' : '';
+
+  // ---- Theme (Broadcast Dark default, prefers-color-scheme support, toggleable to Light) ----
   var saved = null;
-  try { saved = localStorage.getItem('theme'); } catch (e) {}
-  root.setAttribute('data-theme', saved || 'dark');
+  try { saved = localStorage.getItem(storagePrefix + 'theme'); } catch (e) {}
+  var systemLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  var currentTheme = saved || (systemLight ? 'light' : 'dark');
+  root.setAttribute('data-theme', currentTheme);
+
+  function updateThemeMeta(theme) {
+    var metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'light' ? '#141833' : '#070914');
+    }
+    var btn = $('theme-toggle');
+    if (btn) {
+      btn.setAttribute('aria-label', theme === 'light' ? '다크 모드로 전환' : '라이트 모드로 전환');
+    }
+  }
+  updateThemeMeta(currentTheme);
+
   $('theme-toggle').addEventListener('click', function () {
     var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     root.setAttribute('data-theme', next);
-    try { localStorage.setItem('theme', next); } catch (e) {}
+    try { localStorage.setItem(storagePrefix + 'theme', next); } catch (e) {}
+    updateThemeMeta(next);
   });
 
   // ---- KST helpers ----
@@ -19,10 +48,25 @@
   function kst(iso) {
     if (!iso) return null;
     var d = new Date(iso);
-    if (isNaN(d)) return null;
-    var k = new Date(d.getTime() + 9 * 3600 * 1000);
-    return k.getUTCFullYear() + '-' + pad(k.getUTCMonth() + 1) + '-' + pad(k.getUTCDate()) +
-      ' ' + pad(k.getUTCHours()) + ':' + pad(k.getUTCMinutes()) + ' KST';
+    if (isNaN(d.getTime())) return null;
+    try {
+      var formatter = new Intl.DateTimeFormat('ko-KR', {
+        timeZone: 'Asia/Seoul',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+      var parts = {};
+      formatter.formatToParts(d).forEach(function (p) { parts[p.type] = p.value; });
+      return parts.year + '-' + parts.month + '-' + parts.day + ' ' + parts.hour + ':' + parts.minute + ' KST';
+    } catch (e) {
+      var k = new Date(d.getTime() + 9 * 3600 * 1000);
+      return k.getUTCFullYear() + '-' + pad(k.getUTCMonth() + 1) + '-' + pad(k.getUTCDate()) +
+        ' ' + pad(k.getUTCHours()) + ':' + pad(k.getUTCMinutes()) + ' KST';
+    }
   }
 
   // ---- Competition badge SVG helpers ----
@@ -138,7 +182,35 @@
   // ---- Install banner (hidden when standalone) ----
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   var dismissed = false;
-  try { dismissed = localStorage.getItem('install-dismissed') === '1'; } catch (e) {}
+  try { dismissed = localStorage.getItem(storagePrefix + 'install-dismissed') === '1'; } catch (e) {}
+  var deferredInstallPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (!standalone && !dismissed) {
+      $('install-text').textContent = '앱으로 설치하여 언제든 빠르게 확인하세요.';
+      var actionBtn = $('install-action');
+      if (actionBtn) actionBtn.hidden = false;
+      $('install-banner').hidden = false;
+    }
+  });
+
+  var installAction = $('install-action');
+  if (installAction) {
+    installAction.addEventListener('click', function () {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(function (choice) {
+          if (choice && choice.outcome === 'accepted') {
+            $('install-banner').hidden = true;
+          }
+          deferredInstallPrompt = null;
+        });
+      }
+    });
+  }
+
   if (!standalone && !dismissed && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
     var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
     $('install-text').textContent = ios
@@ -148,7 +220,148 @@
   }
   $('install-close').addEventListener('click', function () {
     $('install-banner').hidden = true;
-    try { localStorage.setItem('install-dismissed', '1'); } catch (e) {}
+    try { localStorage.setItem(storagePrefix + 'install-dismissed', '1'); } catch (e) {}
+  });
+
+  // ---- Bug report modal (In-app feedback without login) ----
+  var bugToggle = $('bug-toggle');
+  var bugModal = $('bug-modal');
+  var modalClose = $('modal-close');
+  var bugForm = $('bug-form');
+  var modalStatus = $('modal-status');
+  var modalSubmit = $('modal-submit');
+
+  function closeModal() {
+    if (!bugModal) return;
+    if (typeof bugModal.close === 'function') {
+      bugModal.close();
+    } else {
+      bugModal.removeAttribute('open');
+    }
+    if (modalStatus) modalStatus.hidden = true;
+  }
+
+  if (bugToggle && bugModal) {
+    bugToggle.addEventListener('click', function () {
+      if (typeof bugModal.showModal === 'function') {
+        bugModal.showModal();
+      } else {
+        bugModal.setAttribute('open', '');
+      }
+      var c = $('bug-content');
+      if (c) c.focus();
+    });
+  }
+
+  if (modalClose) {
+    modalClose.addEventListener('click', closeModal);
+  }
+  if (bugModal) {
+    bugModal.addEventListener('click', function (e) {
+      if (e.target === bugModal) closeModal();
+    });
+  }
+
+  if (bugForm) {
+    bugForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var contentEl = $('bug-content');
+      var contactEl = $('bug-contact');
+      var message = (contentEl ? contentEl.value : '').trim();
+      var contact = (contactEl ? contactEl.value : '').trim();
+      if (!message) return;
+
+      if (modalSubmit) {
+        modalSubmit.disabled = true;
+        modalSubmit.textContent = '전송 중…';
+      }
+      if (modalStatus) modalStatus.hidden = true;
+
+      var payload = {
+        message: message,
+        contact: contact || '미입력',
+        env: isDevEnv ? 'dev' : 'prod',
+        pageUrl: window.location.href,
+        userAgent: navigator.userAgent,
+        screenWidth: window.innerWidth,
+        screenHeight: window.innerHeight,
+        theme: root.getAttribute('data-theme') || 'dark',
+        submittedAt: new Date().toISOString()
+      };
+
+      fetch('/api/bug-reports', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (!res.ok) {
+            throw new Error(data.message || '접수 서버에 연결하지 못했습니다. (HTTP ' + res.status + ')');
+          }
+          return data;
+        });
+      })
+      .then(function () {
+        if (modalStatus) {
+          modalStatus.className = 'modal__status modal__status--success';
+          modalStatus.textContent = '소중한 의견 감사합니다! 정상 접수되었습니다.';
+          modalStatus.hidden = false;
+        }
+        if (bugForm) bugForm.reset();
+        setTimeout(function () {
+          closeModal();
+          if (modalSubmit) {
+            modalSubmit.disabled = false;
+            modalSubmit.textContent = '제출하기';
+          }
+        }, 1600);
+      })
+      .catch(function (err) {
+        if (modalStatus) {
+          modalStatus.className = 'modal__status modal__status--error';
+          modalStatus.textContent = err.message || '전송에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+          modalStatus.hidden = false;
+        }
+        if (modalSubmit) {
+          modalSubmit.disabled = false;
+          modalSubmit.textContent = '제출하기';
+        }
+      });
+    });
+  }
+
+
+  // ---- Silent pull to refresh ----
+  var startY = 0;
+  var pullDist = 0;
+  var isPulling = false;
+  var isRefreshing = false;
+
+  window.addEventListener('touchstart', function (e) {
+    if (window.scrollY === 0 && e.touches.length === 1 && !isRefreshing) {
+      startY = e.touches[0].pageY;
+      isPulling = true;
+      pullDist = 0;
+    }
+  }, { passive: true });
+
+  window.addEventListener('touchmove', function (e) {
+    if (!isPulling || isRefreshing || window.scrollY > 0) return;
+    var diff = e.touches[0].pageY - startY;
+    if (diff > 0) pullDist = diff;
+  }, { passive: true });
+
+  window.addEventListener('touchend', function () {
+    if (!isPulling) return;
+    isPulling = false;
+    if (pullDist >= 60 && !isRefreshing) {
+      isRefreshing = true;
+      load().then(function () {
+        isRefreshing = false;
+      });
+    }
+    pullDist = 0;
   });
 
   // ---- Service worker ----

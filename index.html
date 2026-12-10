@@ -6,7 +6,7 @@
   <title>Atleti Highlights</title>
   <meta name="description" content="아틀레티코 마드리드 공식 채널 · 쿠팡플레이 스포츠 경기 하이라이트 모음">
   <meta name="theme-color" content="#070914">
-  <link rel="manifest" href="manifest.webmanifest?v=10">
+  <link rel="manifest" href="manifest.webmanifest?v=11">
   <link rel="shortcut icon" type="image/png" href="icons/favicon-crest.png?v=10">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-crest.png?v=10">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=10">
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
   <header class="topbar">
@@ -25,21 +25,38 @@
       <div class="brand">
         <img class="brand__logo" src="icons/icon-192.png?v=10" alt="Atleti Highlights 로고" width="34" height="34">
         <h1 class="brand__title">ATLETI HIGHLIGHTS</h1>
+        <span id="env-badge" class="badge-env" hidden>DEV</span>
       </div>
-      <div class="status" aria-live="polite">
-        <span class="chip"><span class="chip__label">마지막 체크</span> <span id="last-checked">불러오는 중…</span></span>
+      <span class="chip" aria-live="polite"><span class="chip__label">마지막 업데이트</span> <span id="last-checked">불러오는 중…</span></span>
+      <div class="topbar__actions">
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="테마 전환">◐</button>
+        <button id="bug-toggle" class="icon-btn" type="button" aria-haspopup="dialog" aria-label="버그 리포트" title="버그 리포트">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m8 2 1.88 1.88"/>
+            <path d="M14.12 3.88 16 2"/>
+            <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/>
+            <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/>
+            <path d="M12 20v-9"/>
+            <path d="M6.53 9C4.6 8.8 3 7.1 3 5"/>
+            <path d="M6 13H2"/>
+            <path d="M3 21c0-2.1 1.7-3.9 3.8-4"/>
+            <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/>
+            <path d="M22 13h-4"/>
+            <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/>
+          </svg>
+        </button>
       </div>
     </div>
   </header>
 
   <div id="install-banner" class="install-banner" hidden>
     <span id="install-text">홈 화면에 추가하면 앱처럼 열 수 있어요.</span>
+    <button id="install-action" class="install-action-btn" type="button" hidden>앱 설치</button>
     <button id="install-close" class="icon-btn" type="button" aria-label="안내 닫기">✕</button>
   </div>
 
   <main class="container">
-    <section id="grid" class="grid" aria-label="하이라이트 목록"></section>
+        <section id="grid" class="grid" aria-label="하이라이트 목록"></section>
 
     <section id="empty" class="empty" hidden>
       <div class="empty__icon" aria-hidden="true">⚽</div>
@@ -55,6 +72,26 @@
     </section>
   </main>
 
-  <script src="app.js?v=6"></script>
+  <dialog id="bug-modal" class="modal" aria-labelledby="modal-title">
+    <div class="modal__card">
+      <div class="modal__header">
+        <h2 id="modal-title" class="modal__title">버그 리포트 &amp; 제안</h2>
+        <button id="modal-close" class="icon-btn" type="button" aria-label="닫기">✕</button>
+      </div>
+      <form id="bug-form" class="modal__form">
+        <p class="modal__desc">로그인 없이 바로 접수됩니다. 불편하신 점이나 개선 요청을 남겨주시면 빠르게 반영하겠습니다.</p>
+        <label class="modal__label" for="bug-content">내용 <span class="required">*</span></label>
+        <textarea id="bug-content" class="modal__textarea" rows="4" placeholder="예: 특정 영상 링크 오류, 스코어 배지 이상, 추가 기능 제안 등" required></textarea>
+        <label class="modal__label" for="bug-contact">연락처 / 이메일 <span class="optional">(선택)</span></label>
+        <input id="bug-contact" class="modal__input" type="text" placeholder="답변을 원하시면 입력해 주세요">
+        <div id="modal-status" class="modal__status" hidden></div>
+        <div class="modal__actions">
+          <button id="modal-submit" class="btn btn--submit" type="submit">제출하기</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="app.js?v=12"></script>
 </body>
 </html>
