@@ -196,47 +196,162 @@
   load();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
 
-  // ---- Install banner (hidden when standalone) ----
+  // ---- Smart install banner & guide modal (hidden when standalone) ----
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   var dismissed = false;
   try { dismissed = localStorage.getItem(storagePrefix + 'install-dismissed') === '1'; } catch (e) {}
   var deferredInstallPrompt = null;
 
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    if (!standalone && !dismissed) {
-      $('install-text').textContent = '앱으로 설치하여 언제든 빠르게 확인하세요.';
-      var actionBtn = $('install-action');
-      if (actionBtn) actionBtn.hidden = false;
-      $('install-banner').hidden = false;
-    }
-  });
+  var ua = navigator.userAgent || '';
+  var isIos = /iPhone|iPad|iPod/i.test(ua);
+  var isAndroid = /Android/i.test(ua);
+  var isMobile = isIos || isAndroid;
+  var isKakaoInApp = /KAKAOTALK/i.test(ua);
 
+  var installBanner = $('install-banner');
+  var installText = $('install-text');
   var installAction = $('install-action');
-  if (installAction) {
-    installAction.addEventListener('click', function () {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        deferredInstallPrompt.userChoice.then(function (choice) {
-          if (choice && choice.outcome === 'accepted') {
-            $('install-banner').hidden = true;
-          }
-          deferredInstallPrompt = null;
-        });
-      }
+  var installModal = $('install-modal');
+  var installModalClose = $('install-modal-close');
+  var installModalDesc = $('install-modal-desc');
+  var installSteps = $('install-steps');
+  var installOpenChromeBtn = $('install-open-chrome');
+  var menuInstallBtn = $('menu-install');
+
+  function openDialog(dlg) {
+    if (!dlg) return;
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.setAttribute('open', '');
+  }
+  function closeDialog(dlg) {
+    if (!dlg) return;
+    if (typeof dlg.close === 'function') dlg.close();
+    else dlg.removeAttribute('open');
+  }
+
+  function openExternalChrome() {
+    var cleanUrl = window.location.href.replace(/^https?:\/\//i, '');
+    window.location.href = 'intent://' + cleanUrl + '#Intent;scheme=https;package=com.android.chrome;end';
+  }
+
+  function populateInstallGuide() {
+    if (!installSteps) return;
+    installSteps.textContent = '';
+    var steps = [];
+    if (isKakaoInApp && isAndroid) {
+      if (installModalDesc) installModalDesc.textContent = '카카오톡 내 브라우저에서는 홈 화면 추가가 제한됩니다. Chrome에서 열면 바로 앱으로 설치할 수 있어요.';
+      steps = [
+        '아래 "Chrome에서 열기" 버튼을 누르거나, 카카오톡 화면 우측 하단 메뉴에서 "다른 브라우저로 열기"를 선택하세요.',
+        'Chrome이 열리면 상단 "앱 설치" 버튼 또는 브라우저 메뉴의 "홈 화면에 추가"를 눌러 설치하세요.'
+      ];
+      if (installOpenChromeBtn) installOpenChromeBtn.hidden = false;
+    } else if (isKakaoInApp && isIos) {
+      if (installModalDesc) installModalDesc.textContent = '카카오톡 내 브라우저에서는 홈 화면 추가가 제한됩니다. Safari로 이동해 설치해 주세요.';
+      steps = [
+        '카카오톡 화면 우측 하단의 외부 브라우저 열기(Safari) 버튼을 누르세요.',
+        'Safari 하단 공유 버튼(⎙)을 누른 뒤 "홈 화면에 추가"를 선택하면 앱처럼 실행됩니다.'
+      ];
+      if (installOpenChromeBtn) installOpenChromeBtn.hidden = true;
+    } else if (isIos) {
+      if (installModalDesc) installModalDesc.textContent = 'Safari에서 홈 화면에 추가하면 전체 화면 앱처럼 바로 열 수 있습니다.';
+      steps = [
+        'Safari 화면 하단의 공유 버튼(⎙)을 누르세요.',
+        '아래로 스크롤해 "홈 화면에 추가"를 선택하고 오른쪽 위 "추가"를 누르세요.'
+      ];
+      if (installOpenChromeBtn) installOpenChromeBtn.hidden = true;
+    } else {
+      if (installModalDesc) installModalDesc.textContent = '브라우저에서 홈 화면에 추가하면 앱처럼 빠르게 접속할 수 있습니다.';
+      steps = [
+        'Chrome 등 브라우저의 상단(또는 하단) 주소창 옆 메뉴를 여세요.',
+        '"앱 설치" 또는 "홈 화면에 추가"를 선택하면 홈 화면 아이콘이 생성됩니다.'
+      ];
+      if (installOpenChromeBtn) installOpenChromeBtn.hidden = true;
+    }
+    steps.forEach(function (s) {
+      var li = document.createElement('li');
+      li.textContent = s;
+      installSteps.appendChild(li);
     });
   }
 
-  if (!standalone && !dismissed && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-    var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-    $('install-text').textContent = ios
-      ? '공유 버튼 ⎙ → "홈 화면에 추가"로 앱처럼 사용하세요.'
-      : '브라우저 메뉴 ⋮ → "홈 화면에 추가"로 앱처럼 사용하세요.';
-    $('install-banner').hidden = false;
+  function triggerInstallAction() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(function (choice) {
+        if (choice && choice.outcome === 'accepted') {
+          if (installBanner) installBanner.hidden = true;
+          if (menuInstallBtn) menuInstallBtn.hidden = true;
+        }
+        deferredInstallPrompt = null;
+      });
+      return;
+    }
+    if (isKakaoInApp && isAndroid) {
+      openExternalChrome();
+      return;
+    }
+    populateInstallGuide();
+    openDialog(installModal);
+  }
+
+  function configureInstallBanner() {
+    if (standalone) {
+      if (installBanner) installBanner.hidden = true;
+      if (menuInstallBtn) menuInstallBtn.hidden = true;
+      return;
+    }
+    if (menuInstallBtn && isMobile) menuInstallBtn.hidden = false;
+    if (dismissed || !installBanner || !installText || !installAction) return;
+
+    if (deferredInstallPrompt) {
+      installText.textContent = '홈 화면에 추가해 앱처럼 보세요';
+      installAction.textContent = '앱 설치';
+      installAction.hidden = false;
+      installBanner.hidden = false;
+      if (menuInstallBtn) menuInstallBtn.hidden = false;
+    } else if (isKakaoInApp && isAndroid) {
+      installText.textContent = 'Chrome에서 앱으로 바로 설치하세요';
+      installAction.textContent = 'Chrome 열기';
+      installAction.hidden = false;
+      installBanner.hidden = false;
+    } else if (isMobile) {
+      installText.textContent = '홈 화면에 추가해 앱처럼 보세요';
+      installAction.textContent = '설치 방법';
+      installAction.hidden = false;
+      installBanner.hidden = false;
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    configureInstallBanner();
+  });
+
+  configureInstallBanner();
+
+  if (installAction) {
+    installAction.addEventListener('click', triggerInstallAction);
+  }
+  if (menuInstallBtn) {
+    menuInstallBtn.addEventListener('click', function () {
+      closeAllMenus();
+      triggerInstallAction();
+    });
+  }
+  if (installOpenChromeBtn) {
+    installOpenChromeBtn.addEventListener('click', openExternalChrome);
+  }
+  if (installModalClose) {
+    installModalClose.addEventListener('click', function () { closeDialog(installModal); });
+  }
+  if (installModal) {
+    installModal.addEventListener('click', function (e) {
+      if (e.target === installModal) closeDialog(installModal);
+    });
   }
   $('install-close').addEventListener('click', function () {
-    $('install-banner').hidden = true;
+    if (installBanner) installBanner.hidden = true;
     try { localStorage.setItem(storagePrefix + 'install-dismissed', '1'); } catch (e) {}
   });
 
