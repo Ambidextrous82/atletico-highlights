@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin · Atleti Highlights</title>
+  <meta name="theme-color" content="#070914">
+  <link rel="shortcut icon" type="image/png" href="../icons/favicon-crest.png?v=10">
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/favicon-crest.png?v=10">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="../">
+        <img class="brand__logo" src="../icons/icon-192.png?v=10" alt="Atleti Highlights 로고" width="32" height="32">
+        <span class="brand__title">ATLETI HIGHLIGHTS</span>
+        <span class="badge-admin">ADMIN</span>
+      </a>
+      <div class="topbar__actions">
+        <a class="btn btn--ghost" href="../">앱으로</a>
+        <button id="refresh-btn" class="btn btn--ghost" type="button" hidden>새로고침</button>
+        <button id="logout-btn" class="btn btn--danger" type="button" hidden>로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="setup-alert" class="alert alert--warn" hidden></div>
+
+    <!-- Login View -->
+    <section id="login-view" class="login-card" hidden>
+      <div class="login-card__head">
+        <img src="../icons/icon-192.png?v=10" alt="" width="44" height="44">
+        <h1>관리자 로그인</h1>
+        <p>수집된 버그 리포트 및 제보 내역을 확인하려면 관리자 비밀번호를 입력해 주세요.</p>
+      </div>
+      <form id="login-form" class="login-form">
+        <label class="field__label" for="admin-password">관리자 비밀번호</label>
+        <input
+          id="admin-password"
+          class="field__input"
+          type="password"
+          autocomplete="current-password"
+          placeholder="ADMIN_PASSWORD 입력"
+          required
+        >
+        <div id="login-error" class="form-error" hidden></div>
+        <button id="login-submit" class="btn btn--primary btn--full" type="submit">로그인</button>
+      </form>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashboard-view" hidden>
+      <div class="kpi-grid" aria-label="버그 리포트 요약">
+        <div class="kpi-card">
+          <span class="kpi-card__label">전체 제보</span>
+          <strong id="kpi-total" class="kpi-card__value">0</strong>
+        </div>
+        <div class="kpi-card kpi-card--open">
+          <span class="kpi-card__label">미처리</span>
+          <strong id="kpi-open" class="kpi-card__value">0</strong>
+        </div>
+        <div class="kpi-card kpi-card--reviewing">
+          <span class="kpi-card__label">확인 중</span>
+          <strong id="kpi-reviewing" class="kpi-card__value">0</strong>
+        </div>
+        <div class="kpi-card kpi-card--resolved">
+          <span class="kpi-card__label">해결 완료</span>
+          <strong id="kpi-resolved" class="kpi-card__value">0</strong>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div id="filter-tabs" class="tabs" role="tablist" aria-label="상태 필터">
+          <button class="tab is-active" type="button" data-status="">전체</button>
+          <button class="tab" type="button" data-status="open">미처리</button>
+          <button class="tab" type="button" data-status="reviewing">확인 중</button>
+          <button class="tab" type="button" data-status="resolved">해결 완료</button>
+        </div>
+        <input
+          id="search-input"
+          class="field__input toolbar__search"
+          type="search"
+          placeholder="내용, 연락처, 환경 검색…"
+          aria-label="버그 리포트 검색"
+        >
+      </div>
+
+      <div id="dashboard-status" class="status-line" aria-live="polite"></div>
+      <div id="report-list" class="report-list"></div>
+      <div id="empty-state" class="empty-state" hidden>
+        <p>표시할 버그 리포트가 없습니다.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="admin.js?v=1"></script>
+</body>
+</html>

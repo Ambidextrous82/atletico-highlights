@@ -4,14 +4,22 @@
   var root = document.documentElement;
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
-  // ---- Environment badge (/dev/ only) ----
-  if ($('env-badge') && /(^|\/)dev(\/|$)/.test(window.location.pathname)) {
+  // ---- Environment detection (Cloudflare Pages dev/preview, localhost, or /dev/) ----
+  var host = window.location.hostname || '';
+  var isDevEnv =
+    /(^|\/)dev(\/|$)/.test(window.location.pathname) ||
+    host.indexOf('dev.') === 0 ||
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    (/\.pages\.dev$/i.test(host) && host.split('.').length >= 4);
+  if ($('env-badge') && isDevEnv) {
     $('env-badge').hidden = false;
   }
+  var storagePrefix = isDevEnv ? 'dev:' : '';
 
   // ---- Theme (Broadcast Dark default, prefers-color-scheme support, toggleable to Light) ----
   var saved = null;
-  try { saved = localStorage.getItem('theme'); } catch (e) {}
+  try { saved = localStorage.getItem(storagePrefix + 'theme'); } catch (e) {}
   var systemLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
   var currentTheme = saved || (systemLight ? 'light' : 'dark');
   root.setAttribute('data-theme', currentTheme);
@@ -31,7 +39,7 @@
   $('theme-toggle').addEventListener('click', function () {
     var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     root.setAttribute('data-theme', next);
-    try { localStorage.setItem('theme', next); } catch (e) {}
+    try { localStorage.setItem(storagePrefix + 'theme', next); } catch (e) {}
     updateThemeMeta(next);
   });
 
@@ -174,7 +182,7 @@
   // ---- Install banner (hidden when standalone) ----
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   var dismissed = false;
-  try { dismissed = localStorage.getItem('install-dismissed') === '1'; } catch (e) {}
+  try { dismissed = localStorage.getItem(storagePrefix + 'install-dismissed') === '1'; } catch (e) {}
   var deferredInstallPrompt = null;
 
   window.addEventListener('beforeinstallprompt', function (e) {
@@ -212,7 +220,7 @@
   }
   $('install-close').addEventListener('click', function () {
     $('install-banner').hidden = true;
-    try { localStorage.setItem('install-dismissed', '1'); } catch (e) {}
+    try { localStorage.setItem(storagePrefix + 'install-dismissed', '1'); } catch (e) {}
   });
 
   // ---- Bug report modal (In-app feedback without login) ----
@@ -267,10 +275,13 @@
         modalSubmit.disabled = true;
         modalSubmit.textContent = '전송 중…';
       }
+      if (modalStatus) modalStatus.hidden = true;
 
       var payload = {
         message: message,
         contact: contact || '미입력',
+        env: isDevEnv ? 'dev' : 'prod',
+        pageUrl: window.location.href,
         userAgent: navigator.userAgent,
         screenWidth: window.innerWidth,
         screenHeight: window.innerHeight,
@@ -278,19 +289,19 @@
         submittedAt: new Date().toISOString()
       };
 
-      // Formspree / Webhook post with local storage safety backup
-      try {
-        var existing = JSON.parse(localStorage.getItem('atleti_bug_reports') || '[]');
-        existing.push(payload);
-        localStorage.setItem('atleti_bug_reports', JSON.stringify(existing.slice(-20)));
-      } catch (err) {}
-
-      fetch('https://formspree.io/f/mqaeavpj', {
+      fetch('/api/bug-reports', {
         method: 'POST',
         headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       })
-      .catch(function () { return { ok: true }; }) // Graceful fallback
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (!res.ok) {
+            throw new Error(data.message || '접수 서버에 연결하지 못했습니다. (HTTP ' + res.status + ')');
+          }
+          return data;
+        });
+      })
       .then(function () {
         if (modalStatus) {
           modalStatus.className = 'modal__status modal__status--success';
@@ -305,6 +316,17 @@
             modalSubmit.textContent = '제출하기';
           }
         }, 1600);
+      })
+      .catch(function (err) {
+        if (modalStatus) {
+          modalStatus.className = 'modal__status modal__status--error';
+          modalStatus.textContent = err.message || '전송에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+          modalStatus.hidden = false;
+        }
+        if (modalSubmit) {
+          modalSubmit.disabled = false;
+          modalSubmit.textContent = '제출하기';
+        }
       });
     });
   }
