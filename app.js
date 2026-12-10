@@ -124,7 +124,23 @@
 
     var thumb = el('div', 'card__thumb');
     var img = document.createElement('img');
-    img.src = h.thumbnail_url || ('https://i.ytimg.com/vi/' + id + '/hqdefault.jpg');
+    var thumbCandidates = [
+      'https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg',
+      'https://i.ytimg.com/vi/' + id + '/sddefault.jpg',
+      'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'
+    ];
+    var thumbIdx = 0;
+    function tryNextThumb() {
+      thumbIdx += 1;
+      if (thumbIdx < thumbCandidates.length) {
+        img.src = thumbCandidates[thumbIdx];
+      }
+    }
+    img.addEventListener('error', tryNextThumb);
+    img.addEventListener('load', function () {
+      if (img.naturalWidth && img.naturalWidth <= 120) tryNextThumb();
+    });
+    img.src = thumbCandidates[0];
     img.alt = '';
     img.loading = 'lazy';
     img.decoding = 'async';
