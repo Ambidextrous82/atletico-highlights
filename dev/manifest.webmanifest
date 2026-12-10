@@ -1,7 +1,7 @@
 {
-  "name": "Atleti Highlights",
-  "short_name": "Atleti Highlights",
-  "description": "Atlético de Madrid official match highlights, linked straight to YouTube.",
+  "name": "Atleti Highlights (DEV)",
+  "short_name": "Atleti DEV",
+  "description": "Atlético de Madrid official match highlights (Development Environment).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
