@@ -1,0 +1,38 @@
+name: Daily Bug Report Briefing (Telegram)
+
+on:
+  schedule:
+    # 08:00 KST daily (23:00 UTC)
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+    inputs:
+      send_even_if_empty:
+        description: "0건이어도 테스트 발송"
+        type: boolean
+        default: false
+
+jobs:
+  briefing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install httpx
+        run: pip install --quiet httpx
+
+      - name: Send Telegram bug briefing (only when unresolved bugs exist)
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SEND_ALWAYS: ${{ inputs.send_even_if_empty || false }}
+        run: |
+          if [ "$SEND_ALWAYS" = "true" ]; then
+            python3 scripts/triage_bug_reports.py notify-telegram --always
+          else
+            python3 scripts/triage_bug_reports.py notify-telegram
+          fi
