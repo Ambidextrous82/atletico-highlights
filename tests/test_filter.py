@@ -43,6 +43,7 @@ def test_highlights_pass(title):
         "Eibar 1-3 Atlético de Madrid Femenino | HIGHLIGHTS - Liga F, MD12",
         "Ibiza 3-0 Atlético Madrileño | HIGHLIGHTS, 26/27 1ªRFEF - MD14",
         "Club América 1-3 Atlético de Madrid Legends | HIGHLIGHTS",
+    "[26/27 UEFA 유스리그] PSV vs AT 마드리드 하이라이트｜SPOTV FOOTBALL",
     ],
 )
 def test_non_highlights_blocked(title):
