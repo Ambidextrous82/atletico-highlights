@@ -428,7 +428,7 @@
     shareKakaoBtn.addEventListener('click', function () {
       closeAllMenus();
       var isDevPath = /^\/dev(\/|$)/.test(window.location.pathname);
-      var bannerUrl = shareOrigin + (isDevPath ? '/dev' : '') + '/icons/og-banner.png?v=1';
+      var bannerUrl = shareOrigin + (isDevPath ? '/dev' : '') + '/icons/og-banner.png?v=2';
 
       try {
         if (window.Kakao) {
