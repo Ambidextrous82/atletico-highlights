@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
+import html
 import json
 import os
 import re
@@ -178,6 +179,101 @@ def format_markdown(summary: dict[str, Any], base_url: str = DEFAULT_BASE_URL) -
     return "\n".join(lines).rstrip() + "\n"
 
 
+def _status_badge_kr(status: str) -> str:
+    return {"open": "🔴 미확인", "reviewing": "🟡 검토중", "resolved": "🟢 해결됨"}.get(status, status)
+
+
+def format_telegram_html(
+    summary: dict[str, Any],
+    base_url: str = DEFAULT_BASE_URL,
+    max_items: int = 12,
+) -> str:
+    """Format a mobile-friendly Telegram HTML briefing under the 4096-char limit."""
+    c = summary["counts"]
+    actionable = summary["actionable"]
+    likely_tests = summary["likelyTests"]
+
+    lines = [
+        "🐞 <b>Atleti Highlights 버그 브리핑</b>",
+        f"<i>{html.escape(str(summary['fetchedAtKst']))}</i>",
+        "",
+        f"📊 미확인 <b>{c['open']}건</b> · 검토중 <b>{c['reviewing']}건</b> · 해결됨 {c['resolved']}건",
+        "",
+    ]
+
+    if not actionable:
+        lines.append("현재 확인이 필요한 실사용자 버그 리포트가 없습니다. 🎉")
+    else:
+        shown = actionable[:max_items]
+        for idx, r in enumerate(shown, 1):
+            status = _status_badge_kr(str(r.get("status") or "open"))
+            env = html.escape(str(r.get("env") or "prod"))
+            kst = html.escape(str(r.get("createdAtKst") or "-").replace(" KST", ""))
+            raw_msg = str(r.get("message") or "").strip().replace("\r\n", " ").replace("\n", " ")
+            if len(raw_msg) > 140:
+                raw_msg = raw_msg[:137] + "..."
+            msg = html.escape(raw_msg)
+            rid = html.escape(str(r.get("id") or "")[:8])
+            screen = html.escape(str(r.get("screen") or "-"))
+            lines.append(f"<b>{idx}.</b> {status} · <code>{env}</code> · {kst}")
+            lines.append(f"   <b>{msg}</b>")
+            lines.append(f"   └ 화면 <code>{screen}</code> · ID <code>{rid}</code>")
+            note = str(r.get("adminNote") or "").strip()
+            if note:
+                short_note = note if len(note) <= 100 else note[:97] + "..."
+                lines.append(f"   └ 메모: <i>{html.escape(short_note)}</i>")
+            lines.append("")
+
+        remaining = len(actionable) - len(shown)
+        if remaining > 0:
+            lines.append(f"… 외 <b>{remaining}건</b>은 /admin 페이지에서 확인해 주세요.")
+            lines.append("")
+
+    if likely_tests:
+        lines.append(f"🧪 테스트용 추정 리포트 {len(likely_tests)}건 제외됨")
+        lines.append("")
+
+    lines.append('💡 수정이 필요하면 Antigravity에서 <code>"1번 dev에 픽스해줘"</code>라고 입력해 주세요.')
+    text = "\n".join(lines).strip()
+    if len(text) > 4000:
+        text = text[:3960] + "\n… (이하 /admin 확인)"
+    return text
+
+
+def send_telegram_message(
+    bot_token: str,
+    chat_id: str,
+    text_html: str,
+    base_url: str = DEFAULT_BASE_URL,
+    timeout: float = 15.0,
+) -> dict[str, Any]:
+    origin = base_url.rstrip("/")
+    payload = {
+        "chat_id": str(chat_id),
+        "text": text_html,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+        "reply_markup": {
+            "inline_keyboard": [
+                [
+                    {"text": "🛠 /admin 열기", "url": f"{origin}/admin"},
+                    {"text": "🧪 개발계 열기", "url": f"{origin}/dev/"},
+                ]
+            ]
+        },
+    }
+    resp = httpx.post(
+        f"https://api.telegram.org/bot{bot_token}/sendMessage",
+        json=payload,
+        timeout=timeout,
+    )
+    resp.raise_for_status()
+    data = resp.json()
+    if not data.get("ok"):
+        raise RuntimeError(f"Telegram API error: {data.get('description', 'unknown error')}")
+    return data
+
+
 @contextmanager
 def _admin_client(base_url: str, password: str, timeout: float = 15.0):
     with httpx.Client(
@@ -233,12 +329,12 @@ def delete_report_api(base_url: str, password: str, report_id: str) -> dict[str,
         return resp.json()
 
 
-def _require_password() -> str:
-    pw = os.environ.get("ADMIN_PASSWORD", "").strip()
-    if not pw:
-        print("ERROR: ADMIN_PASSWORD environment variable is not set.", file=sys.stderr)
+def _require_env(name: str) -> str:
+    val = os.environ.get(name, "").strip()
+    if not val:
+        print(f"ERROR: {name} environment variable is not set.", file=sys.stderr)
         sys.exit(2)
-    return pw
+    return val
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -270,6 +366,30 @@ def main(argv: Optional[list[str]] = None) -> int:
     )
     p_fetch.add_argument("--limit", type=int, default=200)
 
+    p_tg = sub.add_parser("notify-telegram", help="Send bug report briefing to Telegram Bot")
+    p_tg.add_argument(
+        "--status",
+        default="open,reviewing",
+        help="Comma-separated statuses to include (default: open,reviewing)",
+    )
+    p_tg.add_argument(
+        "--since-hours",
+        type=float,
+        default=None,
+        help="Only include reports created within the last N hours",
+    )
+    p_tg.add_argument(
+        "--always",
+        action="store_true",
+        help="Send even when there are 0 actionable bug reports",
+    )
+    p_tg.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print formatted Telegram HTML instead of sending",
+    )
+    p_tg.add_argument("--limit", type=int, default=200)
+
     p_update = sub.add_parser("update", help="Update a bug report's status or admin note")
     p_update.add_argument("report_id", help="Full UUID of the bug report")
     p_update.add_argument("--status", choices=VALID_STATUSES, default=None)
@@ -279,7 +399,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     p_delete.add_argument("report_id", help="Full UUID of the bug report")
 
     args = parser.parse_args(argv)
-    password = _require_password()
+    password = _require_env("ADMIN_PASSWORD")
 
     if args.command == "fetch":
         raw_status = (args.status or "").strip().lower()
@@ -290,6 +410,26 @@ def main(argv: Optional[list[str]] = None) -> int:
             print(json.dumps(summary, ensure_ascii=False, indent=2))
         else:
             print(format_markdown(summary, base_url=args.base_url), end="")
+        return 0
+
+    if args.command == "notify-telegram":
+        raw_status = (args.status or "").strip().lower()
+        statuses = None if raw_status in ("", "all") else {s.strip() for s in raw_status.split(",") if s.strip()}
+        payload = fetch_reports_api(args.base_url, password, limit=args.limit)
+        summary = summarize_reports(payload, statuses=statuses, since_hours=args.since_hours)
+        actionable_count = len(summary["actionable"])
+        if actionable_count == 0 and not args.always:
+            print("Skipped Telegram notification: 0 actionable bug reports.")
+            return 0
+        text_html = format_telegram_html(summary, base_url=args.base_url)
+        if args.dry_run:
+            print(text_html)
+            return 0
+        bot_token = _require_env("TELEGRAM_BOT_TOKEN")
+        chat_id = _require_env("TELEGRAM_CHAT_ID")
+        res = send_telegram_message(bot_token, chat_id, text_html, base_url=args.base_url)
+        msg_id = (res.get("result") or {}).get("message_id")
+        print(f"Sent Telegram briefing (actionable={actionable_count}, message_id={msg_id}).")
         return 0
 
     if args.command == "update":
