@@ -52,3 +52,20 @@ def test_cache_versions_match_between_html_and_sw():
     assert css_v and js_v
     assert f"styles.css?v={css_v.group(1)}" in sw
     assert f"app.js?v={js_v.group(1)}" in sw
+
+
+def test_sw_bypasses_api_and_admin_routes():
+    sw = _read("sw.js")
+    assert '"/api/"' in sw
+    assert '"/admin"' in sw
+
+
+def test_manifest_separates_any_and_maskable_icons():
+    import json
+
+    manifest = json.loads(_read("manifest.webmanifest"))
+    purposes = {icon.get("purpose") for icon in manifest.get("icons", [])}
+    assert "any" in purposes
+    assert "maskable" in purposes
+    assert "any maskable" not in purposes
+
