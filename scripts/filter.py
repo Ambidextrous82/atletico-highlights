@@ -38,7 +38,7 @@ COMPETITIONS = [
     (re.compile(r"(?:\b(?:uel|europa\s+league)\b|유로파\s*리그)", re.IGNORECASE), "Europa League"),
     (re.compile(r"(?:\bcopa\s+del\s+rey\b|코파\s*델\s*레이)", re.IGNORECASE), "Copa del Rey"),
     (re.compile(r"(?:\bsupercopa\b|수페르코파)", re.IGNORECASE), "Supercopa"),
-    (re.compile(r"(?:\bla\s?liga\b|라리가)", re.IGNORECASE), "LaLiga"),
+    (re.compile(r"(?:\bla\s?liga\b|\bjornada\s*\d+\b|라리가)", re.IGNORECASE), "LaLiga"),
     (re.compile(r"\b(?:club\s+world\s+cup|mundial\s+de\s+clubes)\b", re.IGNORECASE), "Club World Cup"),
     (re.compile(r"\b(?:friendly|amistoso)\b", re.IGNORECASE), "Friendly"),
 ]

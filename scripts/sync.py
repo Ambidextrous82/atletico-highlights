@@ -149,6 +149,35 @@ def enrich_missing_scores(highlights: list[dict], enable_web_search: bool = True
     return changed
 
 
+def enrich_missing_competitions(highlights: list[dict]) -> bool:
+    """Fill missing competition from a matching-match highlight within 36 hours."""
+    donors = [h for h in highlights if h.get("competition")]
+    changed = False
+    for h in highlights:
+        if h.get("competition"):
+            continue
+        pub_h = parse_published(h["published_at"])
+        round_h = _round_num(h.get("title", ""))
+        score_h = h.get("score_badge")
+        best = None
+        best_diff = timedelta(hours=36)
+        for d in donors:
+            round_d = _round_num(d.get("title", ""))
+            if round_h and round_d and round_h != round_d:
+                continue
+            score_d = d.get("score_badge")
+            if score_h and score_d and score_h != score_d:
+                continue
+            diff = abs(pub_h - parse_published(d["published_at"]))
+            if diff <= best_diff:
+                best_diff = diff
+                best = d
+        if best:
+            h["competition"] = best["competition"]
+            changed = True
+    return changed
+
+
 def run_sync(
     fetcher: VideoFetcher,
     path: Path = DEFAULT_DATA,
@@ -211,7 +240,9 @@ def run_sync(
             added + data["highlights"], key=lambda h: h["published_at"], reverse=True
         )[:MAX_ITEMS]
 
-    enriched = enrich_missing_scores(data["highlights"], enable_web_search=use_net_duration)
+    enriched_scores = enrich_missing_scores(data["highlights"], enable_web_search=use_net_duration)
+    enriched_comps = enrich_missing_competitions(data["highlights"])
+    enriched = enriched_scores or enriched_comps
     last = data["meta"].get("last_checked_at")
     heartbeat_due = not last or now - parse_published(last) >= HEARTBEAT
     written = bool(added) or enriched or heartbeat_due or not path.exists()

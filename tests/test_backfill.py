@@ -118,3 +118,35 @@ def test_enrich_missing_scores_from_official_match(tmp_path):
     res = run_sync(FakeFetcher([official, coupang]), path, now=T0 + timedelta(hours=3))
     by_id = {h["video_id"]: h for h in res["data"]["highlights"]}
     assert by_id["cp1"]["score_badge"] == "2-1"
+
+
+def test_enrich_missing_competition_from_matching_highlight(tmp_path):
+    path = tmp_path / "h.json"
+    run_sync(FakeFetcher([]), path, now=T0)
+    official = Video(
+        "off_betis",
+        "Atlético de Madrid 5-6 Betis | ⚽ Pubill, Giuliano | HIGHLIGHTS",
+        "u1",
+        T0 + timedelta(hours=1),
+        source="atletico",
+    )
+    coupang = Video(
+        "cp_betis",
+        "[라리가] 15R AT. 마드리드 vs 레알 베티스 2분 하이라이트",
+        "u2",
+        T0 + timedelta(hours=2, minutes=30),
+        source="coupang",
+    )
+    unrelated_far = Video(
+        "off_far",
+        "Atlético de Madrid 1-0 Unknown | HIGHLIGHTS",
+        "u3",
+        T0 + timedelta(days=5),
+        source="atletico",
+    )
+    res = run_sync(FakeFetcher([official, coupang, unrelated_far]), path, now=T0 + timedelta(days=6))
+    by_id = {h["video_id"]: h for h in res["data"]["highlights"]}
+    assert by_id["off_betis"]["competition"] == "LaLiga"
+    assert by_id["cp_betis"]["score_badge"] == "5-6"
+    assert by_id["off_far"]["competition"] is None
+
