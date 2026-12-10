@@ -198,7 +198,7 @@ def run_sync(
                 "video_id": v.video_id,
                 "title": v.title,
                 "url": f"https://www.youtube.com/watch?v={v.video_id}",
-                "thumbnail_url": f"https://i.ytimg.com/vi/{v.video_id}/hqdefault.jpg",
+                "thumbnail_url": f"https://i.ytimg.com/vi/{v.video_id}/maxresdefault.jpg",
                 "competition": c.competition,
                 "score_badge": c.score_badge,
                 "duration": dur,
