@@ -105,6 +105,19 @@ def test_install_banner_no_confusing_three_dots():
     assert "__deferredInstallPrompt" in html and "__deferredInstallPrompt" in js
 
 
+def test_web_push_menu_toggle_without_banner_and_sw_handlers():
+    html = _read("index.html")
+    js = _read("app.js")
+    sw = _read("sw.js")
+    assert 'id="push-toggle"' in html
+    assert 'id="push-banner"' not in html
+    assert "./api/push/subscribe" in js
+    assert "./api/push/unsubscribe" in js
+    assert 'addEventListener("push"' in sw
+    assert 'addEventListener("notificationclick"' in sw
+
+
+
 
 
 

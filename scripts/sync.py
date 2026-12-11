@@ -237,12 +237,18 @@ def run_sync(
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    ap.add_argument("--added-out", type=Path, default=None)
     args = ap.parse_args(argv)
     try:
         result = run_sync(MultiRssFeedSource(), args.data)
     except Exception as exc:  # network/parse failure: leave data untouched
         print(f"sync failed: {exc!r}", file=sys.stderr)
         return 1
+    if args.added_out is not None:
+        added_ids = {h["video_id"] for h in result["added"]}
+        enriched_added = [h for h in result["data"]["highlights"] if h["video_id"] in added_ids]
+        args.added_out.parent.mkdir(parents=True, exist_ok=True)
+        args.added_out.write_text(json.dumps(enriched_added, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"added={len(result['added'])} written={result['written']} total={len(result['data']['highlights'])}")
     return 0
 
