@@ -324,14 +324,16 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="Fetch and check without committing/pushing")
     args = parser.parse_args(argv)
 
-    if not args.dry_run and not os.environ.get("GITHUB_TOKEN", "").strip():
-        _log("ERROR: GITHUB_TOKEN is required when not using --dry-run.")
+    uses_ssh = args.repo_url.startswith(("git@", "ssh://")) or bool(os.environ.get("GIT_SSH_COMMAND", "").strip())
+    if not args.dry_run and not uses_ssh and not os.environ.get("GITHUB_TOKEN", "").strip():
+        _log("ERROR: GITHUB_TOKEN (or SSH deploy key via GIT_SSH_COMMAND / git@ URL) is required when not using --dry-run.")
         return 2
 
     branches = parse_branches(args.branches)
-    askpass = _create_askpass_script()
+    askpass = None if uses_ssh else _create_askpass_script()
     git_env = dict(os.environ)
-    git_env["GIT_ASKPASS"] = str(askpass)
+    if askpass is not None:
+        git_env["GIT_ASKPASS"] = str(askpass)
     git_env["GIT_TERMINAL_PROMPT"] = "0"
 
     stopping = False
@@ -373,10 +375,11 @@ def main(argv: Optional[list[str]] = None) -> int:
                     break
                 time.sleep(1)
     finally:
-        try:
-            askpass.unlink(missing_ok=True)
-        except Exception:
-            pass
+        if askpass is not None:
+            try:
+                askpass.unlink(missing_ok=True)
+            except Exception:
+                pass
 
     _log("Worker stopped.")
     return 0
