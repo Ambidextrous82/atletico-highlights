@@ -101,6 +101,9 @@ def test_install_banner_no_confusing_three_dots():
     assert "브라우저 메뉴 ⋮" not in js
     assert 'id="install-modal"' in html
     assert 'id="install-action"' in html
+    assert 'id="menu-install"' not in html
+    assert "__deferredInstallPrompt" in html and "__deferredInstallPrompt" in js
+
 
 
 

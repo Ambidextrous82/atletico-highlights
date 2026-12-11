@@ -16,6 +16,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#070914">
   <link rel="manifest" href="manifest.webmanifest?v=11">
+  <script>window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredInstallPrompt=e;});</script>
   <link rel="shortcut icon" type="image/png" href="icons/favicon-crest.png?v=10">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-crest.png?v=10">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=10">
@@ -97,16 +98,6 @@
             </svg>
           </button>
           <div id="more-menu" class="popover-menu" role="menu" hidden>
-            <button id="menu-install" class="popover-menu__item" type="button" role="menuitem" hidden>
-              <span class="popover-menu__icon popover-menu__icon--install" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="7 10 12 15 17 10"/>
-                  <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
-              </span>
-              <span class="popover-menu__label">홈 화면에 앱 설치</span>
-            </button>
             <button id="theme-toggle" class="popover-menu__item" type="button" role="menuitem" aria-label="테마 전환">
               <span class="popover-menu__icon" aria-hidden="true">◐</span>
               <span id="theme-toggle-label" class="popover-menu__label">라이트 모드로 전환</span>
@@ -199,6 +190,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=19"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
