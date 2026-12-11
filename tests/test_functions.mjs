@@ -264,3 +264,121 @@ test("/dev proxy redirects /dev and /dev/admin, forwards assets and APIs, rewrit
   assert.equal(r4.status, 404);
 });
 
+test("Web Push config, subscribe, dedup sent-check, prune, and unsubscribe lifecycle", async () => {
+  const { onRequestGet: getConfig } = await import("../functions/api/push/config.js");
+  const { onRequestPost: postSubscribe } = await import("../functions/api/push/subscribe.js");
+  const { onRequestPost: postUnsubscribe } = await import("../functions/api/push/unsubscribe.js");
+  const { onRequestGet: getSubs } = await import("../functions/api/push/subscriptions.js");
+  const { onRequestPost: postPrune } = await import("../functions/api/push/prune.js");
+  const { onRequestGet: getSent, onRequestPost: postSent } = await import("../functions/api/push/sent.js");
+
+  const env = {
+    PUSH_SUBSCRIPTIONS: createMockKV(),
+    VAPID_PUBLIC_KEY: "BTestPublicKeyExample1234567890",
+    PUSH_DISPATCH_SECRET: "dispatch-secret-xyz",
+  };
+  const authHeaders = { Authorization: "Bearer dispatch-secret-xyz" };
+
+  // 1. Config exposes public key
+  const cfg = await (await getConfig({ env })).json();
+  assert.equal(cfg.configured, true);
+  assert.equal(cfg.publicKey, "BTestPublicKeyExample1234567890");
+
+  // 2. Subscriptions endpoint rejects unauthenticated calls
+  const unauth = await getSubs({ request: new Request("https://atletico-highlights.pages.dev/api/push/subscriptions"), env });
+  assert.equal(unauth.status, 401);
+
+  // 3. Subscribe prod + dev devices
+  const sub1 = await postSubscribe({
+    request: makeReq("/api/push/subscribe", {
+      method: "POST",
+      body: {
+        env: "prod",
+        subscription: { endpoint: "https://fcm.googleapis.com/fcm/send/dev1", keys: { p256dh: "p1", auth: "a1" } },
+      },
+    }),
+    env,
+  });
+  assert.equal(sub1.status, 201);
+
+  const sub2 = await postSubscribe({
+    request: makeReq("/api/push/subscribe", {
+      method: "POST",
+      body: {
+        env: "dev",
+        subscription: { endpoint: "https://fcm.googleapis.com/fcm/send/dev2", keys: { p256dh: "p2", auth: "a2" } },
+      },
+    }),
+    env,
+  });
+  assert.equal(sub2.status, 201);
+
+  // 4. Filter subscriptions by env with Bearer auth
+  const prodList = await (
+    await getSubs({
+      request: new Request("https://atletico-highlights.pages.dev/api/push/subscriptions?env=prod", { headers: authHeaders }),
+      env,
+    })
+  ).json();
+  assert.equal(prodList.subscriptions.length, 1);
+  assert.equal(prodList.subscriptions[0].endpoint, "https://fcm.googleapis.com/fcm/send/dev1");
+
+  // 5. Per-match dedup check -> mark -> check
+  const sCheck1 = await (
+    await getSent({
+      request: new Request("https://atletico-highlights.pages.dev/api/push/sent?env=prod&key=espn:401915366", { headers: authHeaders }),
+      env,
+    })
+  ).json();
+  assert.equal(sCheck1.alreadySent, false);
+
+  const sMark = await postSent({
+    request: new Request("https://atletico-highlights.pages.dev/api/push/sent", {
+      method: "POST",
+      headers: { ...authHeaders, "Content-Type": "application/json" },
+      body: JSON.stringify({ env: "prod", matchKey: "espn:401915366", title: "PSV vs AT 마드리드" }),
+    }),
+    env,
+  });
+  assert.equal(sMark.status, 201);
+
+  const sCheck2 = await (
+    await getSent({
+      request: new Request("https://atletico-highlights.pages.dev/api/push/sent?env=prod&key=espn:401915366", { headers: authHeaders }),
+      env,
+    })
+  ).json();
+  assert.equal(sCheck2.alreadySent, true);
+
+  // 6. Prune & unsubscribe
+  const pruneRes = await (
+    await postPrune({
+      request: new Request("https://atletico-highlights.pages.dev/api/push/prune", {
+        method: "POST",
+        headers: { ...authHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify({ endpoints: ["https://fcm.googleapis.com/fcm/send/dev1"] }),
+      }),
+      env,
+    })
+  ).json();
+  assert.equal(pruneRes.pruned, 1);
+
+  const unsubRes = await postUnsubscribe({
+    request: makeReq("/api/push/unsubscribe", {
+      method: "POST",
+      body: { endpoint: "https://fcm.googleapis.com/fcm/send/dev2" },
+    }),
+    env,
+  });
+  assert.equal(unsubRes.status, 200);
+
+  const emptyList = await (
+    await getSubs({
+      request: new Request("https://atletico-highlights.pages.dev/api/push/subscriptions", { headers: authHeaders }),
+      env,
+    })
+  ).json();
+  assert.equal(emptyList.subscriptions.length, 0);
+});
+
+
