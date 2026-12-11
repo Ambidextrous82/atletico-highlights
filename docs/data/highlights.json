@@ -14,7 +14,10 @@
       "competition": "UCL",
       "score_badge": "1-1",
       "duration": null,
-      "published_at": "2026-12-10T20:00:31Z"
+      "published_at": "2026-12-10T20:00:31Z",
+      "match_id": "espn:401915366",
+      "kickoff_at": "2026-12-09T20:00:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "pyZUnqImZQ8",
@@ -22,9 +25,12 @@
       "url": "https://www.youtube.com/watch?v=pyZUnqImZQ8",
       "thumbnail_url": "https://i.ytimg.com/vi/pyZUnqImZQ8/maxresdefault.jpg",
       "competition": "UCL",
-      "score_badge": "1-0",
+      "score_badge": "1-1",
       "duration": null,
-      "published_at": "2026-12-09T22:37:07Z"
+      "published_at": "2026-12-09T22:37:07Z",
+      "match_id": "espn:401915366",
+      "kickoff_at": "2026-12-09T20:00:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "K-Gt_HGZ03M",
@@ -34,7 +40,10 @@
       "competition": "LaLiga",
       "score_badge": "5-6",
       "duration": "2:58",
-      "published_at": "2026-12-06T23:51:49Z"
+      "published_at": "2026-12-06T23:51:49Z",
+      "match_id": "espn:401882784",
+      "kickoff_at": "2026-12-06T20:00:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "QIRDlLIaL4s",
@@ -44,7 +53,10 @@
       "competition": "LaLiga",
       "score_badge": "5-6",
       "duration": "2:16",
-      "published_at": "2026-12-06T23:51:46Z"
+      "published_at": "2026-12-06T23:51:46Z",
+      "match_id": "espn:401882784",
+      "kickoff_at": "2026-12-06T20:00:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "ytgVIVLoN9c",
@@ -54,7 +66,10 @@
       "competition": "LaLiga",
       "score_badge": "5-6",
       "duration": null,
-      "published_at": "2026-12-06T22:23:56Z"
+      "published_at": "2026-12-06T22:23:56Z",
+      "match_id": "espn:401882784",
+      "kickoff_at": "2026-12-06T20:00:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "Rz6scGqb1Ww",
@@ -64,7 +79,10 @@
       "competition": "LaLiga",
       "score_badge": "2-1",
       "published_at": "2026-12-02T23:47:26Z",
-      "duration": "2:59"
+      "duration": "2:59",
+      "match_id": "espn:401882700",
+      "kickoff_at": "2026-12-02T20:30:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "Z4JftPPUhk8",
@@ -74,7 +92,10 @@
       "competition": "LaLiga",
       "score_badge": "2-1",
       "published_at": "2026-12-02T23:47:23Z",
-      "duration": "3:18"
+      "duration": "3:18",
+      "match_id": "espn:401882700",
+      "kickoff_at": "2026-12-02T20:30:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "Y95EIe-hl-4",
@@ -84,7 +105,10 @@
       "competition": "LaLiga",
       "score_badge": "2-1",
       "published_at": "2026-12-02T22:43:27Z",
-      "duration": "3:00"
+      "duration": "3:00",
+      "match_id": "espn:401882700",
+      "kickoff_at": "2026-12-02T20:30:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "GUdidQCDq1A",
@@ -94,7 +118,10 @@
       "competition": "LaLiga",
       "score_badge": "2-3",
       "published_at": "2026-11-28T22:05:20Z",
-      "duration": "2:59"
+      "duration": "2:59",
+      "match_id": "espn:401882793",
+      "kickoff_at": "2026-11-28T17:30:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "qs2cbWlNTos",
@@ -104,7 +131,10 @@
       "competition": "LaLiga",
       "score_badge": "2-3",
       "published_at": "2026-11-28T22:00:39Z",
-      "duration": "2:11"
+      "duration": "2:11",
+      "match_id": "espn:401882793",
+      "kickoff_at": "2026-11-28T17:30:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "cE9SxhuH1yk",
@@ -114,7 +144,10 @@
       "competition": "LaLiga",
       "score_badge": "2-3",
       "published_at": "2026-11-28T22:00:15Z",
-      "duration": "2:30"
+      "duration": "2:30",
+      "match_id": "espn:401882793",
+      "kickoff_at": "2026-11-28T17:30:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "r1MaXVzjJ2g",
@@ -124,7 +157,10 @@
       "competition": "LaLiga",
       "score_badge": "2-3",
       "published_at": "2026-11-28T22:00:07Z",
-      "duration": "2:59"
+      "duration": "2:59",
+      "match_id": "espn:401882793",
+      "kickoff_at": "2026-11-28T17:30:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "OjYsmNi633w",
@@ -134,7 +170,10 @@
       "competition": "UCL",
       "score_badge": "2-0",
       "published_at": "2026-11-26T18:00:38Z",
-      "duration": "2:00"
+      "duration": "2:00",
+      "match_id": "espn:401915291",
+      "kickoff_at": "2026-11-25T20:00:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "Y-e_4Mydvc0",
@@ -144,7 +183,10 @@
       "competition": "LaLiga",
       "score_badge": "0-3",
       "published_at": "2026-11-22T23:04:32Z",
-      "duration": "2:59"
+      "duration": "2:59",
+      "match_id": "espn:401882803",
+      "kickoff_at": "2026-11-22T20:00:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "UexQBOWojsU",
@@ -154,7 +196,10 @@
       "competition": "LaLiga",
       "score_badge": "0-3",
       "published_at": "2026-11-22T22:10:13Z",
-      "duration": "2:57"
+      "duration": "2:57",
+      "match_id": "espn:401882803",
+      "kickoff_at": "2026-11-22T20:00:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "S7rXZdvxdVY",
@@ -164,7 +209,10 @@
       "competition": "LaLiga",
       "score_badge": "1-2",
       "published_at": "2026-11-08T22:18:24Z",
-      "duration": "2:59"
+      "duration": "2:59",
+      "match_id": "espn:401882816",
+      "kickoff_at": "2026-11-08T20:00:00Z",
+      "score_source": "espn"
     },
     {
       "video_id": "NiZ4Jdr8Lko",
@@ -174,7 +222,10 @@
       "competition": "UCL",
       "score_badge": "0-2",
       "published_at": "2026-11-04T18:05:13Z",
-      "duration": "1:59"
+      "duration": "1:59",
+      "match_id": "espn:401915386",
+      "kickoff_at": "2026-11-03T20:00:00Z",
+      "score_source": "espn"
     }
   ]
 }

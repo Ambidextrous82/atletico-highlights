@@ -15,7 +15,6 @@ import json
 import re
 import sys
 import time
-import urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -31,7 +30,12 @@ from fetcher import (  # noqa: E402
     fetch_video_duration,
     parse_published,
 )
-from filter import classify  # noqa: E402
+from filter import classify, extract_score  # noqa: E402
+from matches import (  # noqa: E402
+    MatchRecord,
+    enrich_from_official_matches,
+    fetch_espn_matches,
+)
 
 DEFAULT_DATA = Path(__file__).resolve().parent.parent / "docs" / "data" / "highlights.json"
 MAX_ITEMS = 300
@@ -77,58 +81,36 @@ def _round_num(title: str) -> Optional[str]:
     return (m.group(1) or m.group(2)) if m else None
 
 
-def fetch_score_from_web(title: str, competition: Optional[str] = None) -> Optional[str]:
-    """Fetch match score via web search when title and donor videos have no score."""
-    import httpx
+def enrich_missing_scores(highlights: list[dict]) -> bool:
+    """Fill or correct missing/stale score_badge from authoritative same-match donors.
 
-    m = re.search(r'([A-Za-z가-힣0-9\.\s]+)\s+vs\.?\s+([A-Za-z가-힣0-9\.\s]+)', title, re.IGNORECASE)
-    if not m:
-        return None
-
-    team1 = re.sub(r'\[.*?\]', '', m.group(1)).strip()
-    team2 = re.sub(r'[\|｜].*', '', m.group(2)).replace('하이라이트', '').replace('SPOTV', '').strip()
-
-    if not team1 or not team2:
-        return None
-
-    headers = {
-        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1',
-        'Accept-Language': 'ko-KR,ko;q=0.9,en-US;q=0.8',
-    }
-
-    queries = [
-        f'{team1} {team2} 경기 결과',
-        f'{team1} {team2} 스코어',
+    Authoritative donors are highlights already verified by ESPN (``score_source == "espn"``)
+    or highlights whose own YouTube title explicitly contains the match score.
+    Highlights verified by ESPN are never downgraded here.
+    """
+    donors = [
+        h
+        for h in highlights
+        if h.get("score_badge")
+        and (h.get("score_source") == "espn" or extract_score(h.get("title", "")) is not None)
     ]
-
-    for q in queries:
-        try:
-            url = f'https://m.search.naver.com/search.naver?query={urllib.parse.quote(q)}'
-            resp = httpx.get(url, headers=headers, follow_redirects=True, timeout=4.0)
-            html = resp.text
-
-            for score_match in re.finditer(r'(?<!\d)(\d{1,2})\s*[:\-대]\s*(\d{1,2})(?!\d)', html):
-                s1, s2 = int(score_match.group(1)), int(score_match.group(2))
-                if s1 <= 12 and s2 <= 12 and not (s1 in [0, 5, 8, 9, 10, 11, 12] and s2 in [0, 30, 45]):
-                    return f'{s1}-{s2}'
-        except Exception:
-            continue
-
-    return None
-
-
-def enrich_missing_scores(highlights: list[dict], enable_web_search: bool = True) -> bool:
-    """Fill missing score_badge from a matching-match highlight or web search fallback."""
-    donors = [h for h in highlights if h.get("score_badge")]
     changed = False
     for h in highlights:
-        if h.get("score_badge"):
+        if h.get("score_source") == "espn":
+            continue
+        title_score = extract_score(h.get("title", ""))
+        if title_score is not None:
+            if h.get("score_badge") != title_score:
+                h["score_badge"] = title_score
+                changed = True
             continue
         pub_h = parse_published(h["published_at"])
         round_h = _round_num(h.get("title", ""))
         best = None
         best_diff = timedelta(hours=36)
         for d in donors:
+            if d is h:
+                continue
             if h.get("competition") and d.get("competition") and h["competition"] != d["competition"]:
                 continue
             round_d = _round_num(d.get("title", ""))
@@ -138,14 +120,10 @@ def enrich_missing_scores(highlights: list[dict], enable_web_search: bool = True
             if diff <= best_diff:
                 best_diff = diff
                 best = d
-        if best:
+        if best and h.get("score_badge") != best["score_badge"]:
             h["score_badge"] = best["score_badge"]
+            h["score_source"] = "donor"
             changed = True
-        elif enable_web_search:
-            score = fetch_score_from_web(h.get("title", ""), h.get("competition"))
-            if score:
-                h["score_badge"] = score
-                changed = True
     return changed
 
 
@@ -183,6 +161,7 @@ def run_sync(
     path: Path = DEFAULT_DATA,
     now: Optional[datetime] = None,
     resolve_duration: Optional[bool] = None,
+    official_matches: Optional[list[MatchRecord]] = None,
 ) -> dict:
     """Run one sync pass. Returns {"added": [...], "written": bool, "data": dict}."""
     started = time.perf_counter()
@@ -190,7 +169,7 @@ def run_sync(
     data = load_data(path, now)
     initialized_at = parse_published(data["meta"]["initialized_at"])
     known = {h["video_id"] for h in data["highlights"]}
-    use_net_duration = (
+    use_net = (
         isinstance(fetcher, (RssFeedSource, MultiRssFeedSource))
         if resolve_duration is None
         else resolve_duration
@@ -207,7 +186,7 @@ def run_sync(
         candidates.append((v, c))
 
     durations = {}
-    if candidates and use_net_duration:
+    if candidates and use_net:
         needs_dur = [v.video_id for v, c in candidates if not getattr(v, "duration", None)]
         if needs_dur:
             with ThreadPoolExecutor(max_workers=min(10, len(needs_dur))) as executor:
@@ -240,9 +219,11 @@ def run_sync(
             added + data["highlights"], key=lambda h: h["published_at"], reverse=True
         )[:MAX_ITEMS]
 
-    enriched_scores = enrich_missing_scores(data["highlights"], enable_web_search=use_net_duration)
+    matches = official_matches if official_matches is not None else (fetch_espn_matches() if use_net else [])
+    enriched_official = enrich_from_official_matches(data["highlights"], matches)
+    enriched_scores = enrich_missing_scores(data["highlights"])
     enriched_comps = enrich_missing_competitions(data["highlights"])
-    enriched = enriched_scores or enriched_comps
+    enriched = enriched_official or enriched_scores or enriched_comps
     last = data["meta"].get("last_checked_at")
     heartbeat_due = not last or now - parse_published(last) >= HEARTBEAT
     written = bool(added) or enriched or heartbeat_due or not path.exists()
