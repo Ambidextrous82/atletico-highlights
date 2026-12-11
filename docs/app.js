@@ -200,7 +200,7 @@
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   var dismissed = false;
   try { dismissed = localStorage.getItem(storagePrefix + 'install-dismissed') === '1'; } catch (e) {}
-  var deferredInstallPrompt = null;
+  var deferredInstallPrompt = window.__deferredInstallPrompt || null;
 
   var ua = navigator.userAgent || '';
   var isIos = /iPhone|iPad|iPod/i.test(ua);
@@ -216,7 +216,6 @@
   var installModalDesc = $('install-modal-desc');
   var installSteps = $('install-steps');
   var installOpenChromeBtn = $('install-open-chrome');
-  var menuInstallBtn = $('menu-install');
 
   function openDialog(dlg) {
     if (!dlg) return;
@@ -260,7 +259,7 @@
       ];
       if (installOpenChromeBtn) installOpenChromeBtn.hidden = true;
     } else {
-      if (installModalDesc) installModalDesc.textContent = '브라우저에서 홈 화면에 추가하면 앱처럼 빠르게 접속할 수 있습니다.';
+      if (installModalDesc) installModalDesc.textContent = '이미 설치되어 있거나 자동 설치 팝업이 제한된 경우 브라우저 메뉴에서 직접 추가할 수 있습니다.';
       steps = [
         'Chrome 등 브라우저의 상단(또는 하단) 주소창 옆 메뉴를 여세요.',
         '"앱 설치" 또는 "홈 화면에 추가"를 선택하면 홈 화면 아이콘이 생성됩니다.'
@@ -275,14 +274,15 @@
   }
 
   function triggerInstallAction() {
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      deferredInstallPrompt.userChoice.then(function (choice) {
+    var promptEvent = deferredInstallPrompt || window.__deferredInstallPrompt || null;
+    if (promptEvent) {
+      deferredInstallPrompt = null;
+      window.__deferredInstallPrompt = null;
+      promptEvent.prompt();
+      promptEvent.userChoice.then(function (choice) {
         if (choice && choice.outcome === 'accepted') {
           if (installBanner) installBanner.hidden = true;
-          if (menuInstallBtn) menuInstallBtn.hidden = true;
         }
-        deferredInstallPrompt = null;
       });
       return;
     }
@@ -297,18 +297,16 @@
   function configureInstallBanner() {
     if (standalone) {
       if (installBanner) installBanner.hidden = true;
-      if (menuInstallBtn) menuInstallBtn.hidden = true;
       return;
     }
-    if (menuInstallBtn && isMobile) menuInstallBtn.hidden = false;
     if (dismissed || !installBanner || !installText || !installAction) return;
 
-    if (deferredInstallPrompt) {
+    var promptEvent = deferredInstallPrompt || window.__deferredInstallPrompt || null;
+    if (promptEvent) {
       installText.textContent = '홈 화면에 추가해 앱처럼 보세요';
       installAction.textContent = '앱 설치';
       installAction.hidden = false;
       installBanner.hidden = false;
-      if (menuInstallBtn) menuInstallBtn.hidden = false;
     } else if (isKakaoInApp && isAndroid) {
       installText.textContent = 'Chrome에서 앱으로 바로 설치하세요';
       installAction.textContent = 'Chrome 열기';
@@ -325,19 +323,20 @@
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferredInstallPrompt = e;
+    window.__deferredInstallPrompt = e;
     configureInstallBanner();
+  });
+
+  window.addEventListener('appinstalled', function () {
+    deferredInstallPrompt = null;
+    window.__deferredInstallPrompt = null;
+    if (installBanner) installBanner.hidden = true;
   });
 
   configureInstallBanner();
 
   if (installAction) {
     installAction.addEventListener('click', triggerInstallAction);
-  }
-  if (menuInstallBtn) {
-    menuInstallBtn.addEventListener('click', function () {
-      closeAllMenus();
-      triggerInstallAction();
-    });
   }
   if (installOpenChromeBtn) {
     installOpenChromeBtn.addEventListener('click', openExternalChrome);
