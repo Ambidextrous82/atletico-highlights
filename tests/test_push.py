@@ -66,6 +66,10 @@ def test_build_spoiler_free_payload_never_leaks_score_or_scorers():
     assert "Pubill" not in payload["body"] and "⚽" not in payload["body"]
     assert payload["url"] == "https://atletico-highlights.pages.dev/"
     assert payload["matchKey"] == "espn:401882784"
+    dev_payload = build_spoiler_free_payload(
+        h, env_name="dev", base_url="https://atletico-highlights.pages.dev/dev"
+    )
+    assert dev_payload["url"] == "https://atletico-highlights.pages.dev/dev/"
 
 
 def test_deduplicate_highlights_by_match_keeps_one_per_match():

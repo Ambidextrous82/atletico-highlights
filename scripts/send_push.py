@@ -90,6 +90,15 @@ def match_dedup_key(highlight: dict[str, Any]) -> str:
     return f"vid:{highlight.get('video_id', 'unknown')}"
 
 
+from urllib.parse import urlsplit
+
+
+def _site_url(base_url: str, env_name: str) -> str:
+    parsed = urlsplit(base_url.strip())
+    origin = f"{parsed.scheme}://{parsed.netloc}" if parsed.scheme and parsed.netloc else DEFAULT_BASE_URL
+    return f"{origin}/dev/" if env_name == "dev" else f"{origin}/"
+
+
 def build_spoiler_free_payload(
     highlight: dict[str, Any],
     *,
@@ -106,8 +115,7 @@ def build_spoiler_free_payload(
     title = _SPOILER_GUARD_RE.sub("", title).replace("⚽", "").strip()
     body = _SPOILER_GUARD_RE.sub("", body).replace("⚽", "").strip()
 
-    origin = base_url.rstrip("/")
-    target_url = f"{origin}/dev/" if env_name == "dev" else f"{origin}/"
+    target_url = _site_url(base_url, env_name)
     mkey = match_dedup_key(highlight)
     return {
         "title": title,
@@ -302,8 +310,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             if not subs:
                 print(f"No subscribers registered for env={args.env}.")
                 return 0
-            origin = args.base_url.rstrip("/")
-            target = f"{origin}/dev/" if args.env == "dev" else f"{origin}/"
+            target = _site_url(args.base_url, args.env)
             payload = {
                 "title": f"새 경기 하이라이트 등록 테스트 ({'DEV' if args.env == 'dev' else 'UCL'})",
                 "body": "PSV vs AT 마드리드 하이라이트가 올라왔습니다. 지금 확인해 보세요!",
