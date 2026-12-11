@@ -1,11 +1,11 @@
 /* Light service worker: network-first for both data and app shell so HTML/JS
    versions never go out of sync, with cache fallback when offline. */
-const CACHE = "atleti-dev-shell-v28";
+const CACHE = "atleti-dev-shell-v29";
 const SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=18",
-  "./app.js?v=20",
+  "./styles.css?v=19",
+  "./app.js?v=21",
   "./manifest.webmanifest?v=11",
   "./icons/favicon-crest.png?v=10",
   "./icons/icon-192.png?v=10",
@@ -78,5 +78,49 @@ self.addEventListener("fetch", (event) => {
       .catch(() =>
         caches.match(req).then((cached) => cached || (req.mode === "navigate" ? caches.match("./index.html") : undefined))
       )
+  );
+});
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  if (event.data) {
+    try {
+      payload = event.data.json();
+    } catch {
+      payload = { body: event.data.text() };
+    }
+  }
+  const title = payload.title || "새 경기 하이라이트 등록";
+  const body = payload.body || "새로운 경기 하이라이트가 올라왔습니다. 지금 확인해 보세요!";
+  const targetUrl = payload.url || self.registration.scope || "./";
+  const tag = payload.tag || "atleti-highlight-push";
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: "./icons/icon-192.png?v=10",
+      badge: "./icons/favicon-crest.png?v=10",
+      tag,
+      renotify: false,
+      data: { url: targetUrl },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || self.registration.scope || "/";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if (client.url.startsWith(new URL(targetUrl, self.location.origin).origin) && "focus" in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
   );
 });
