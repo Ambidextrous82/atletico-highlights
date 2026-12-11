@@ -117,6 +117,14 @@ def test_web_push_menu_toggle_without_banner_and_sw_handlers():
     assert 'addEventListener("notificationclick"' in sw
 
 
+def test_brand_logo_and_title_reload_page():
+    html = _read("index.html")
+    js = _read("app.js")
+    assert 'id="brand-reload"' in html
+    assert "brand-reload" in js and "location.reload" in js
+
+
+
 
 
 

@@ -15,6 +15,14 @@
   if ($('env-badge') && isDevEnv) {
     $('env-badge').hidden = false;
   }
+
+  var brandReload = $('brand-reload');
+  if (brandReload) {
+    brandReload.addEventListener('click', function (e) {
+      e.preventDefault();
+      window.location.reload();
+    });
+  }
   var storagePrefix = isDevEnv ? 'dev:' : '';
 
   // ---- Theme (Broadcast Dark default, prefers-color-scheme support, toggleable to Light) ----
