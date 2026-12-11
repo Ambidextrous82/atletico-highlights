@@ -357,6 +357,8 @@ def enrich_from_official_matches(
             "kickoff_at": kickoff_iso,
             "score_source": "espn",
         }
+        if m.home_team and m.away_team:
+            updates["match_label"] = f"{m.home_team} vs {m.away_team}"
         if m.competition:
             updates["competition"] = m.competition
 

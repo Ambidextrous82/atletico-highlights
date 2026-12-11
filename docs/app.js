@@ -160,11 +160,12 @@
     return t || String(rawTitle || '경기 하이라이트');
   }
 
-  function pickGroupTitle(items) {
-    // Prefer Korean matchup title when available for fast scanning, else cleaned official matchup.
+  function pickGroupTitle(items, matchLabel) {
+    if (matchLabel) return matchLabel;
+    // Fallback when ESPN match_label is unavailable: prefer English matchup title over Korean.
     for (var i = 0; i < items.length; i += 1) {
       var cand = extractMatchupTitle(items[i].title);
-      if (/[가-힣]/.test(cand)) return cand;
+      if (cand && !/[가-힣]/.test(cand)) return cand;
     }
     return extractMatchupTitle(items[0] && items[0].title);
   }
@@ -187,6 +188,7 @@
           key: key,
           competition: h.competition || null,
           score_badge: h.score_badge || null,
+          match_label: h.match_label || null,
           sortTime: h.kickoff_at || h.published_at || '',
           items: []
         };
@@ -195,6 +197,7 @@
       var g = map[key];
       if (!g.competition && h.competition) g.competition = h.competition;
       if (!g.score_badge && h.score_badge) g.score_badge = h.score_badge;
+      if (!g.match_label && h.match_label) g.match_label = h.match_label;
       var t = h.kickoff_at || h.published_at || '';
       if (t > g.sortTime) g.sortTime = t;
       g.items.push(h);
@@ -207,7 +210,7 @@
         if (pa !== pb) return pa - pb;
         return new Date(b.published_at) - new Date(a.published_at);
       });
-      g.title = pickGroupTitle(g.items);
+      g.title = pickGroupTitle(g.items, g.match_label);
     });
 
     groups.sort(function (a, b) {
