@@ -35,6 +35,7 @@ from matches import (  # noqa: E402
     MatchRecord,
     enrich_from_official_matches,
     fetch_espn_matches,
+    fetch_espn_upcoming_kickoffs,
 )
 
 DEFAULT_DATA = Path(__file__).resolve().parent.parent / "docs" / "data" / "highlights.json"
@@ -239,7 +240,13 @@ def run_sync(
     enriched_scores = enrich_missing_scores(data["highlights"])
     enriched_comps = enrich_missing_competitions(data["highlights"])
     enriched_durs = enrich_missing_durations(data["highlights"]) if use_net else False
-    enriched = enriched_official or enriched_scores or enriched_comps or enriched_durs
+    upcoming_changed = False
+    if use_net:
+        upcoming = fetch_espn_upcoming_kickoffs()
+        if upcoming and data["meta"].get("upcoming_kickoffs") != upcoming:
+            data["meta"]["upcoming_kickoffs"] = upcoming
+            upcoming_changed = True
+    enriched = enriched_official or enriched_scores or enriched_comps or enriched_durs or upcoming_changed
     last = data["meta"].get("last_checked_at")
     heartbeat_due = not last or now - parse_published(last) >= HEARTBEAT
     written = bool(added) or enriched or heartbeat_due or not path.exists()

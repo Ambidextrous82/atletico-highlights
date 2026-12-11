@@ -346,6 +346,35 @@ def fetch_espn_matches(
         return []
 
 
+def fetch_espn_upcoming_kickoffs(
+    url: str = f"{ESPN_SCHEDULE_URL}?fixture=true",
+    timeout: float = 8.0,
+    limit: int = 10,
+) -> list[str]:
+    """Fetch upcoming Atletico kickoff ISO-8601 UTC timestamps from ESPN."""
+    try:
+        resp = httpx.get(
+            url,
+            timeout=timeout,
+            follow_redirects=True,
+            headers={"Accept": "application/json"},
+        )
+        resp.raise_for_status()
+        kickoffs: list[datetime] = []
+        for ev in resp.json().get("events") or []:
+            raw = ev.get("date")
+            if not raw:
+                continue
+            try:
+                kickoffs.append(parse_published(raw))
+            except Exception:
+                continue
+        kickoffs.sort()
+        return [dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") for dt in kickoffs[:limit]]
+    except Exception:
+        return []
+
+
 def _opponent_tokens(match: MatchRecord) -> set[str]:
     if _is_atleti(match.home_team):
         names = (match.away_team, match.away_short, match.away_abbr)

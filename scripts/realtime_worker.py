@@ -49,13 +49,42 @@ class PollDecision:
     reason: str
 
 
+def load_cached_kickoffs(data_path: Path) -> list[datetime]:
+    """Read upcoming and recent match kickoffs cached inside docs/data/highlights.json."""
+    if not data_path.exists():
+        return []
+    try:
+        data = json.loads(data_path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    raw_dates: list[str] = []
+    meta = data.get("meta") or {}
+    for ts in meta.get("upcoming_kickoffs") or []:
+        if isinstance(ts, str):
+            raw_dates.append(ts)
+    for h in data.get("highlights") or []:
+        ko = h.get("kickoff_at")
+        if isinstance(ko, str):
+            raw_dates.append(ko)
+    out: list[datetime] = []
+    for raw in raw_dates:
+        try:
+            out.append(parse_published(raw))
+        except Exception:
+            continue
+    return sorted(set(out))
+
+
 def fetch_fixture_kickoffs(
     *,
     completed_matches: Optional[Iterable[MatchRecord]] = None,
+    cached_data_path: Optional[Path] = None,
     timeout: float = 8.0,
 ) -> list[datetime]:
-    """Return kickoff datetimes (UTC) from both completed and upcoming ESPN fixtures."""
+    """Return kickoff datetimes (UTC) from live ESPN fixtures plus local highlights.json cache."""
     kickoffs: list[datetime] = []
+    if cached_data_path is not None:
+        kickoffs.extend(load_cached_kickoffs(cached_data_path))
     if completed_matches is not None:
         kickoffs.extend(m.kickoff_at for m in completed_matches)
     else:
@@ -249,7 +278,6 @@ def run_cycle(
 ) -> PollDecision:
     ensure_repo_ready(repo_dir, repo_url, env)
     official_matches = fetch_espn_matches()
-    kickoffs = fetch_fixture_kickoffs(completed_matches=official_matches)
 
     main_added: list[dict] = []
     main_pushed = False
@@ -267,6 +295,11 @@ def run_cycle(
                 main_added = added
         except Exception as exc:
             _log(f"ERROR syncing branch={branch}: {exc!r}")
+
+    kickoffs = fetch_fixture_kickoffs(
+        completed_matches=official_matches,
+        cached_data_path=repo_dir / "docs" / "data" / "highlights.json",
+    )
 
     if main_pushed and main_added and not dry_run:
         vapid_private = os.environ.get("VAPID_PRIVATE_KEY", "").strip()
