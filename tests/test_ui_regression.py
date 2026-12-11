@@ -124,6 +124,17 @@ def test_brand_logo_and_title_reload_page():
     assert "brand-reload" in js and "location.reload" in js
 
 
+def test_match_grouping_carousel_present():
+    js = _read("app.js")
+    css = _read("styles.css")
+    assert "groupHighlightsByMatch" in js
+    assert "match-section" in js and ".match-section" in css
+    assert "match-track" in js and ".match-track" in css
+    assert "match-dots" in js and ".match-dots" in css
+    assert "badge-channel" in js and ".badge-channel" in css
+
+
+
 
 
 

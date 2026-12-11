@@ -122,8 +122,96 @@
     if (text != null) e.textContent = text;
     return e;
   }
+  function detectChannel(h) {
+    var t = String((h && h.title) || '');
+    if (/SPOTV/i.test(t)) {
+      return { key: 'spotv', label: 'SPOTV', cls: 'badge-channel--spotv', priority: 3 };
+    }
+    if (/^\s*\[(?:라리가|La\s*Liga)\]|쿠팡|2분\s*하이라이트|2-Minute\s*Highlights|주요\s*장면/i.test(t)) {
+      var isPlayerClip = /주요\s*장면|(?:Lee\s+Kang-?in|Juli[aá]n\s+[AÁ]lvarez|Lamine\s+Yamal|이강인)\s*(?:Highlights?|주요\s*장면)/i.test(t);
+      return { key: 'coupang', label: '쿠팡', cls: 'badge-channel--coupang', priority: isPlayerClip ? 4 : 2 };
+    }
+    return { key: 'official', label: '공식', cls: 'badge-channel--official', priority: 1 };
+  }
+
+  function extractMatchupTitle(rawTitle) {
+    var t = String(rawTitle || '').trim();
+    t = t.replace(/\s*[\|｜].*$/, '').trim();
+    t = t.replace(/^(?:\s*\[[^\]]+\]\s*)+/, '').trim();
+    t = t.replace(/^\s*(?:Round\s*\d+|\d+R|MD\d+|J\d+)\s+/i, '').trim();
+    t = t.replace(/⚽.*$/, '').trim();
+    t = t.replace(/(?<!\d)\d{1,2}\s*-\s*\d{1,2}(?!\d)/g, ' vs ');
+    for (var i = 0; i < 4; i += 1) {
+      var next = t.replace(
+        /\s*(?:\d+\s*(?:분|-?Minute)\s*(?:하이라이트|Highlights?)|하이라이트|Highlights?|주요\s*장면|Resumen|이강인|Lee\s+Kang-?in|Juli[aá]n\s+[AÁ]lvarez|Lamine\s+Yamal)\s*$/i,
+        ''
+      ).replace(/[\s\-–—·:.,]+$/, '').trim();
+      if (next === t) break;
+      t = next;
+    }
+    t = t.replace(/\s+vs\.?\s+/gi, ' vs ').replace(/\s+/g, ' ').trim();
+    return t || String(rawTitle || '경기 하이라이트');
+  }
+
+  function pickGroupTitle(items) {
+    // Prefer Korean matchup title when available for fast scanning, else cleaned official matchup.
+    for (var i = 0; i < items.length; i += 1) {
+      var cand = extractMatchupTitle(items[i].title);
+      if (/[가-힣]/.test(cand)) return cand;
+    }
+    return extractMatchupTitle(items[0] && items[0].title);
+  }
+
+  function groupMatchKey(h) {
+    if (h && h.match_id) return String(h.match_id);
+    var day = String((h && (h.kickoff_at || h.published_at)) || '').slice(0, 10);
+    var comp = String((h && h.competition) || 'any').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    if (day) return 'date:' + day + ':' + comp;
+    return 'vid:' + String((h && h.video_id) || Math.random());
+  }
+
+  function groupHighlightsByMatch(list) {
+    var map = {};
+    var groups = [];
+    list.forEach(function (h) {
+      var key = groupMatchKey(h);
+      if (!map[key]) {
+        map[key] = {
+          key: key,
+          competition: h.competition || null,
+          score_badge: h.score_badge || null,
+          sortTime: h.kickoff_at || h.published_at || '',
+          items: []
+        };
+        groups.push(map[key]);
+      }
+      var g = map[key];
+      if (!g.competition && h.competition) g.competition = h.competition;
+      if (!g.score_badge && h.score_badge) g.score_badge = h.score_badge;
+      var t = h.kickoff_at || h.published_at || '';
+      if (t > g.sortTime) g.sortTime = t;
+      g.items.push(h);
+    });
+
+    groups.forEach(function (g) {
+      g.items.sort(function (a, b) {
+        var pa = detectChannel(a).priority;
+        var pb = detectChannel(b).priority;
+        if (pa !== pb) return pa - pb;
+        return new Date(b.published_at) - new Date(a.published_at);
+      });
+      g.title = pickGroupTitle(g.items);
+    });
+
+    groups.sort(function (a, b) {
+      return new Date(b.sortTime) - new Date(a.sortTime);
+    });
+    return groups;
+  }
+
   function card(h) {
     var id = encodeURIComponent(h.video_id);
+    var ch = detectChannel(h);
     var a = el('a', 'card');
     a.href = 'https://www.youtube.com/watch?v=' + id;
     a.target = '_blank';
@@ -153,21 +241,82 @@
     img.loading = 'lazy';
     img.decoding = 'async';
     thumb.appendChild(img);
-    if (h.competition) thumb.appendChild(compBadge(h.competition));
     thumb.appendChild(el('span', 'ext-icon', '↗'));
     if (h.duration) thumb.appendChild(el('span', 'badge-duration', h.duration));
     a.appendChild(thumb);
 
     var body = el('div', 'card__body');
-    if (h.score_badge) {
-      var row = el('div', 'card__meta-row');
-      row.appendChild(el('span', 'badge-score', String(h.score_badge).replace(/\s*-\s*/, ' - ')));
-      body.appendChild(row);
-    }
+    var metaRow = el('div', 'card__meta-row');
+    metaRow.appendChild(el('span', 'badge-channel ' + ch.cls, ch.label));
+    body.appendChild(metaRow);
     body.appendChild(el('h3', 'card__title', h.title || ''));
     body.appendChild(el('div', 'card__date', kst(h.published_at) || ''));
     a.appendChild(body);
     return a;
+  }
+
+  function matchSection(group) {
+    var sec = el('section', 'match-section');
+    var header = el('div', 'match-section__header');
+    var titleWrap = el('div', 'match-section__title-wrap');
+    if (group.competition) titleWrap.appendChild(compBadge(group.competition));
+    if (group.score_badge) {
+      titleWrap.appendChild(el('span', 'badge-score', String(group.score_badge).replace(/\s*-\s*/, ' - ')));
+    }
+    titleWrap.appendChild(el('h2', 'match-section__title', group.title));
+    header.appendChild(titleWrap);
+
+    var isMulti = group.items.length > 1;
+    var counter = null;
+    if (isMulti) {
+      counter = el('span', 'match-section__counter', '1 / ' + group.items.length);
+      header.appendChild(counter);
+    }
+    sec.appendChild(header);
+
+    var track = el('div', isMulti ? 'match-track' : 'match-track match-track--single');
+    var cards = group.items.map(function (h) {
+      var c = card(h);
+      track.appendChild(c);
+      return c;
+    });
+    sec.appendChild(track);
+
+    if (isMulti) {
+      var dotsWrap = el('div', 'match-dots');
+      var dots = cards.map(function (c, idx) {
+        var dot = el('button', idx === 0 ? 'match-dot is-active' : 'match-dot');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', (idx + 1) + '번 영상 보기');
+        dot.addEventListener('click', function () {
+          track.scrollTo({ left: c.offsetLeft, behavior: 'smooth' });
+        });
+        dotsWrap.appendChild(dot);
+        return dot;
+      });
+      sec.appendChild(dotsWrap);
+
+      var rafId = null;
+      track.addEventListener('scroll', function () {
+        if (rafId) return;
+        rafId = window.requestAnimationFrame(function () {
+          rafId = null;
+          var sl = track.scrollLeft;
+          var bestIdx = 0;
+          var bestDist = Infinity;
+          for (var i = 0; i < cards.length; i += 1) {
+            var dist = Math.abs(cards[i].offsetLeft - sl);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestIdx = i;
+            }
+          }
+          dots.forEach(function (d, i) { d.classList.toggle('is-active', i === bestIdx); });
+          if (counter) counter.textContent = (bestIdx + 1) + ' / ' + cards.length;
+        });
+      }, { passive: true });
+    }
+    return sec;
   }
 
   function render(data) {
@@ -189,7 +338,8 @@
     }
     $('empty').hidden = true;
     grid.hidden = false;
-    list.forEach(function (h) { grid.appendChild(card(h)); });
+    var groups = groupHighlightsByMatch(list);
+    groups.forEach(function (g) { grid.appendChild(matchSection(g)); });
   }
 
   function load() {
@@ -623,6 +773,7 @@
   }
 
   // ---- Silent pull to refresh ----
+  var startX = 0;
   var startY = 0;
   var pullDist = 0;
   var isPulling = false;
@@ -630,6 +781,7 @@
 
   window.addEventListener('touchstart', function (e) {
     if (window.scrollY === 0 && e.touches.length === 1 && !isRefreshing) {
+      startX = e.touches[0].pageX;
       startY = e.touches[0].pageY;
       isPulling = true;
       pullDist = 0;
@@ -638,7 +790,13 @@
 
   window.addEventListener('touchmove', function (e) {
     if (!isPulling || isRefreshing || window.scrollY > 0) return;
+    var dx = Math.abs(e.touches[0].pageX - startX);
     var diff = e.touches[0].pageY - startY;
+    if (dx > Math.abs(diff)) {
+      isPulling = false;
+      pullDist = 0;
+      return;
+    }
     if (diff > 0) pullDist = diff;
   }, { passive: true });
 
