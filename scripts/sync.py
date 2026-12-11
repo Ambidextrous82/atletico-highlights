@@ -27,8 +27,8 @@ from fetcher import (  # noqa: E402
     MultiRssFeedSource,
     RssFeedSource,
     VideoFetcher,
-    fetch_video_duration,
     parse_published,
+    resolve_video_durations,
 )
 from filter import classify, extract_score  # noqa: E402
 from matches import (  # noqa: E402
@@ -156,6 +156,28 @@ def enrich_missing_competitions(highlights: list[dict]) -> bool:
     return changed
 
 
+def enrich_missing_durations(
+    highlights: list[dict],
+    *,
+    duration_resolver=None,
+) -> bool:
+    """Backfill missing duration fields using YouTube Data API v3 (batch) + fallback."""
+    missing_ids = [h["video_id"] for h in highlights if h.get("video_id") and not h.get("duration")]
+    if not missing_ids:
+        return False
+    resolver = duration_resolver or resolve_video_durations
+    resolved = resolver(missing_ids)
+    changed = False
+    for h in highlights:
+        if h.get("duration"):
+            continue
+        dur = resolved.get(h.get("video_id"))
+        if dur:
+            h["duration"] = dur
+            changed = True
+    return changed
+
+
 def run_sync(
     fetcher: VideoFetcher,
     path: Path = DEFAULT_DATA,
@@ -189,14 +211,7 @@ def run_sync(
     if candidates and use_net:
         needs_dur = [v.video_id for v, c in candidates if not getattr(v, "duration", None)]
         if needs_dur:
-            with ThreadPoolExecutor(max_workers=min(10, len(needs_dur))) as executor:
-                future_to_id = {executor.submit(fetch_video_duration, vid): vid for vid in needs_dur}
-                for future in as_completed(future_to_id):
-                    vid = future_to_id[future]
-                    try:
-                        durations[vid] = future.result()
-                    except Exception:
-                        durations[vid] = None
+            durations = resolve_video_durations(needs_dur)
 
     added = []
     for v, c in candidates:
@@ -223,7 +238,8 @@ def run_sync(
     enriched_official = enrich_from_official_matches(data["highlights"], matches)
     enriched_scores = enrich_missing_scores(data["highlights"])
     enriched_comps = enrich_missing_competitions(data["highlights"])
-    enriched = enriched_official or enriched_scores or enriched_comps
+    enriched_durs = enrich_missing_durations(data["highlights"]) if use_net else False
+    enriched = enriched_official or enriched_scores or enriched_comps or enriched_durs
     last = data["meta"].get("last_checked_at")
     heartbeat_due = not last or now - parse_published(last) >= HEARTBEAT
     written = bool(added) or enriched or heartbeat_due or not path.exists()

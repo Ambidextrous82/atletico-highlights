@@ -150,3 +150,39 @@ def test_enrich_missing_competition_from_matching_highlight(tmp_path):
     assert by_id["cp_betis"]["score_badge"] == "5-6"
     assert by_id["off_far"]["competition"] is None
 
+
+def test_parse_iso8601_duration():
+    from fetcher import parse_iso8601_duration
+
+    assert parse_iso8601_duration("PT2M1S") == "2:01"
+    assert parse_iso8601_duration("PT11M57S") == "11:57"
+    assert parse_iso8601_duration("PT3M") == "3:00"
+    assert parse_iso8601_duration("PT1H2M5S") == "1:02:05"
+    assert parse_iso8601_duration("PT45S") == "0:45"
+    assert parse_iso8601_duration("INVALID") is None
+    assert parse_iso8601_duration(None) is None
+
+
+def test_enrich_missing_durations_backfills_null_entries():
+    from sync import enrich_missing_durations
+
+    highlights = [
+        {"video_id": "ACuDIomeVXk", "duration": None},
+        {"video_id": "pyZUnqImZQ8", "duration": ""},
+        {"video_id": "already_ok", "duration": "2:58"},
+    ]
+    called_with = []
+
+    def fake_resolver(vids):
+        called_with.extend(vids)
+        return {"ACuDIomeVXk": "2:01", "pyZUnqImZQ8": "11:57"}
+
+    changed = enrich_missing_durations(highlights, duration_resolver=fake_resolver)
+    assert changed is True
+    assert called_with == ["ACuDIomeVXk", "pyZUnqImZQ8"]
+    assert highlights[0]["duration"] == "2:01"
+    assert highlights[1]["duration"] == "11:57"
+    assert highlights[2]["duration"] == "2:58"
+    assert enrich_missing_durations(highlights, duration_resolver=fake_resolver) is False
+
+

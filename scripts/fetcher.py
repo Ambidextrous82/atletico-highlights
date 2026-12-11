@@ -45,8 +45,59 @@ def format_duration(seconds: int) -> str:
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
 
 
+def parse_iso8601_duration(raw: str | None) -> str | None:
+    """Parse YouTube ISO-8601 duration (e.g. 'PT2M1S', 'PT3M', 'PT1H2M5S') into '2:01'."""
+    import re
+
+    if not raw:
+        return None
+    m = re.match(r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$", str(raw).strip(), re.IGNORECASE)
+    if not m:
+        return None
+    hours = int(m.group(1) or 0)
+    mins = int(m.group(2) or 0)
+    secs = int(m.group(3) or 0)
+    total = hours * 3600 + mins * 60 + secs
+    return format_duration(total) or None
+
+
+def fetch_video_durations_api(
+    video_ids: List[str],
+    api_key: str | None = None,
+    timeout: float = 10.0,
+) -> dict[str, str | None]:
+    """Fetch official video durations in batches of 50 via YouTube Data API v3."""
+    import os
+    import httpx
+
+    key = (api_key if api_key is not None else os.environ.get("YOUTUBE_API_KEY", "")).strip()
+    unique_ids = [vid for vid in dict.fromkeys(video_ids) if vid]
+    if not key or not unique_ids:
+        return {}
+
+    result: dict[str, str | None] = {}
+    for start in range(0, len(unique_ids), 50):
+        chunk = unique_ids[start : start + 50]
+        try:
+            resp = httpx.get(
+                "https://www.googleapis.com/youtube/v3/videos",
+                params={"part": "contentDetails", "id": ",".join(chunk), "key": key},
+                timeout=timeout,
+            )
+            resp.raise_for_status()
+            for item in resp.json().get("items") or []:
+                vid = item.get("id")
+                iso_dur = (item.get("contentDetails") or {}).get("duration")
+                dur = parse_iso8601_duration(iso_dur)
+                if vid and dur:
+                    result[vid] = dur
+        except Exception:
+            continue
+    return result
+
+
 def fetch_video_duration(video_id: str, timeout: float = 8.0) -> str | None:
-    """Fetch formatted duration (e.g. '2:15') from YouTube watch page metadata."""
+    """Fallback: fetch formatted duration (e.g. '2:15') from YouTube watch page metadata."""
     import re
     import httpx
 
@@ -63,6 +114,31 @@ def fetch_video_duration(video_id: str, timeout: float = 8.0) -> str | None:
     except Exception:
         return None
     return None
+
+
+def resolve_video_durations(
+    video_ids: List[str],
+    api_key: str | None = None,
+) -> dict[str, str | None]:
+    """Resolve video durations using YouTube Data API v3 first, watch-page HTML as fallback."""
+    unique_ids = [vid for vid in dict.fromkeys(video_ids) if vid]
+    if not unique_ids:
+        return {}
+
+    resolved = fetch_video_durations_api(unique_ids, api_key=api_key)
+    remaining = [vid for vid in unique_ids if not resolved.get(vid)]
+    if remaining:
+        with ThreadPoolExecutor(max_workers=min(10, len(remaining))) as executor:
+            future_to_id = {executor.submit(fetch_video_duration, vid): vid for vid in remaining}
+            for future in as_completed(future_to_id):
+                vid = future_to_id[future]
+                try:
+                    dur = future.result()
+                    if dur:
+                        resolved[vid] = dur
+                except Exception:
+                    pass
+    return resolved
 
 
 class VideoFetcher(abc.ABC):

@@ -2,8 +2,8 @@
   "meta": {
     "channel_id": "UCuzKFwdh7z2GHcIOX_tXgxA",
     "initialized_at": "2026-11-03T00:00:00Z",
-    "last_checked_at": "2026-12-11T08:54:31Z",
-    "elapsed_ms": 410
+    "last_checked_at": "2026-12-11T10:36:57Z",
+    "elapsed_ms": 849
   },
   "highlights": [
     {
@@ -13,7 +13,7 @@
       "thumbnail_url": "https://i.ytimg.com/vi/ACuDIomeVXk/maxresdefault.jpg",
       "competition": "UCL",
       "score_badge": "1-1",
-      "duration": null,
+      "duration": "2:01",
       "published_at": "2026-12-10T20:00:31Z",
       "match_id": "espn:401915366",
       "kickoff_at": "2026-12-09T20:00:00Z",
@@ -27,7 +27,7 @@
       "thumbnail_url": "https://i.ytimg.com/vi/pyZUnqImZQ8/maxresdefault.jpg",
       "competition": "UCL",
       "score_badge": "1-1",
-      "duration": null,
+      "duration": "11:57",
       "published_at": "2026-12-09T22:37:07Z",
       "match_id": "espn:401915366",
       "kickoff_at": "2026-12-09T20:00:00Z",
@@ -69,7 +69,7 @@
       "thumbnail_url": "https://i.ytimg.com/vi/ytgVIVLoN9c/maxresdefault.jpg",
       "competition": "LaLiga",
       "score_badge": "5-6",
-      "duration": null,
+      "duration": "3:00",
       "published_at": "2026-12-06T22:23:56Z",
       "match_id": "espn:401882784",
       "kickoff_at": "2026-12-06T20:00:00Z",
