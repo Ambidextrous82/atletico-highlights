@@ -1,6 +1,6 @@
 /* Light service worker: network-first for both data and app shell so HTML/JS
    versions never go out of sync, with cache fallback when offline. */
-const CACHE = "atleti-dev-shell-v29";
+const CACHE = "atleti-dev-shell-v30";
 const SHELL = [
   "./",
   "./index.html",
@@ -113,7 +113,7 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
-        if (client.url.startsWith(new URL(targetUrl, self.location.origin).origin) && "focus" in client) {
+        if (client.url.startsWith(targetUrl) && "focus" in client) {
           return client.focus();
         }
       }
