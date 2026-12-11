@@ -185,11 +185,13 @@ body {
 
 .match-section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .match-section__header {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  min-width: 0;
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
 }
-.match-section__title-wrap {
-  display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto;
+.match-section__top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.match-section__badges {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
 }
 .match-section__header .badge-comp {
   position: static; box-shadow: none; padding: 3px 8px; font-size: .72rem; flex-shrink: 0;
@@ -198,12 +200,16 @@ body {
   align-self: center; font-size: .82rem; padding: 2px 10px; flex-shrink: 0;
 }
 .match-section__title {
-  margin: 0; font-size: .98rem; font-weight: 700; color: var(--text);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  margin: 0; font-size: 1.04rem; font-weight: 700; color: var(--text);
+  line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere;
 }
 .match-section__counter {
   font-size: .76rem; font-weight: 700; color: var(--muted);
   font-variant-numeric: tabular-nums; flex-shrink: 0;
+}
+@media (max-width: 400px) {
+  .brand { gap: 7px; }
+  .brand__title { font-size: 1.24rem; }
 }
 
 .match-track {

@@ -129,7 +129,7 @@
     }
     if (/^\s*\[(?:라리가|La\s*Liga)\]|쿠팡|2분\s*하이라이트|2-Minute\s*Highlights|주요\s*장면/i.test(t)) {
       var isPlayerClip = /주요\s*장면|(?:Lee\s+Kang-?in|Juli[aá]n\s+[AÁ]lvarez|Lamine\s+Yamal|이강인)\s*(?:Highlights?|주요\s*장면)/i.test(t);
-      return { key: 'coupang', label: '쿠팡', cls: 'badge-channel--coupang', priority: isPlayerClip ? 4 : 2 };
+      return { key: 'coupang', label: '쿠팡플레이', cls: 'badge-channel--coupang', priority: isPlayerClip ? 4 : 2 };
     }
     return { key: 'official', label: '공식', cls: 'badge-channel--official', priority: 1 };
   }
@@ -258,20 +258,22 @@
   function matchSection(group) {
     var sec = el('section', 'match-section');
     var header = el('div', 'match-section__header');
-    var titleWrap = el('div', 'match-section__title-wrap');
-    if (group.competition) titleWrap.appendChild(compBadge(group.competition));
+    var topRow = el('div', 'match-section__top');
+    var badges = el('div', 'match-section__badges');
+    if (group.competition) badges.appendChild(compBadge(group.competition));
     if (group.score_badge) {
-      titleWrap.appendChild(el('span', 'badge-score', String(group.score_badge).replace(/\s*-\s*/, ' - ')));
+      badges.appendChild(el('span', 'badge-score', String(group.score_badge).replace(/\s*-\s*/, ' - ')));
     }
-    titleWrap.appendChild(el('h2', 'match-section__title', group.title));
-    header.appendChild(titleWrap);
+    topRow.appendChild(badges);
 
     var isMulti = group.items.length > 1;
     var counter = null;
     if (isMulti) {
       counter = el('span', 'match-section__counter', '1 / ' + group.items.length);
-      header.appendChild(counter);
+      topRow.appendChild(counter);
     }
+    header.appendChild(topRow);
+    header.appendChild(el('h2', 'match-section__title', group.title));
     sec.appendChild(header);
 
     var track = el('div', isMulti ? 'match-track' : 'match-track match-track--single');
