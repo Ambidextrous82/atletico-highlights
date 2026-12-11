@@ -646,10 +646,155 @@
     pullDist = 0;
   });
 
-  // ---- Service worker ----
+  // ---- Service worker & Web Push notifications ----
+  var swRegistrationPromise = null;
+  function getSwRegistration() {
+    if (!('serviceWorker' in navigator)) return Promise.resolve(null);
+    if (!swRegistrationPromise) {
+      swRegistrationPromise = navigator.serviceWorker
+        .register('./sw.js')
+        .then(function () { return navigator.serviceWorker.ready; })
+        .catch(function () { return null; });
+    }
+    return swRegistrationPromise;
+  }
+
+  function urlBase64ToUint8Array(base64String) {
+    var padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = window.atob(base64);
+    var output = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i += 1) {
+      output[i] = raw.charCodeAt(i);
+    }
+    return output;
+  }
+
+  var pushToggleBtn = $('push-toggle');
+  var cachedVapidPublicKey = null;
+
+  function setPushToggleState(enabled) {
+    if (!pushToggleBtn) return;
+    pushToggleBtn.setAttribute('aria-checked', enabled ? 'true' : 'false');
+  }
+
+  function fetchPushPublicKey() {
+    if (cachedVapidPublicKey) return Promise.resolve(cachedVapidPublicKey);
+    return fetch('./api/push/config', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.configured && d.publicKey) {
+          cachedVapidPublicKey = d.publicKey;
+          return d.publicKey;
+        }
+        return null;
+      })
+      .catch(function () { return null; });
+  }
+
+  function syncPushToggleState() {
+    if (!pushToggleBtn || !('PushManager' in window)) return;
+    getSwRegistration().then(function (reg) {
+      if (!reg || !reg.pushManager) return;
+      return reg.pushManager.getSubscription().then(function (sub) {
+        setPushToggleState(Boolean(sub) && Notification.permission === 'granted');
+      });
+    }).catch(function () {});
+  }
+
+  if (pushToggleBtn) {
+    pushToggleBtn.addEventListener('click', function () {
+      if (isKakaoInApp) {
+        closeAllMenus();
+        showToast('카카오톡 내에서는 알림 설정이 제한됩니다. Chrome에서 열어 주세요.');
+        return;
+      }
+      if (isIos && !standalone) {
+        closeAllMenus();
+        showToast('아이폰은 홈 화면에 앱을 추가한 뒤 앱 안에서 알림을 켜 주세요.');
+        return;
+      }
+      if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) {
+        closeAllMenus();
+        showToast('이 브라우저에서는 푸시 알림을 지원하지 않습니다.');
+        return;
+      }
+
+      var isCurrentlyOn = pushToggleBtn.getAttribute('aria-checked') === 'true';
+      pushToggleBtn.setAttribute('aria-busy', 'true');
+
+      getSwRegistration()
+        .then(function (reg) {
+          if (!reg || !reg.pushManager) throw new Error('SW_UNAVAILABLE');
+          return reg.pushManager.getSubscription().then(function (existing) {
+            if (isCurrentlyOn && existing) {
+              var ep = existing.endpoint;
+              return existing.unsubscribe().then(function () {
+                return fetch('./api/push/unsubscribe', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ endpoint: ep })
+                }).catch(function () {});
+              }).then(function () {
+                setPushToggleState(false);
+                closeAllMenus();
+                showToast('푸시 알림이 꺼졌습니다.');
+              });
+            }
+
+            if (Notification.permission === 'denied') {
+              closeAllMenus();
+              showToast('알림 권한이 차단되어 있습니다. 브라우저 사이트 설정에서 허용해 주세요.');
+              return;
+            }
+
+            return Notification.requestPermission().then(function (perm) {
+              if (perm !== 'granted') {
+                setPushToggleState(false);
+                closeAllMenus();
+                showToast('알림 권한이 허용되지 않았습니다.');
+                return;
+              }
+              return fetchPushPublicKey().then(function (pubKey) {
+                if (!pubKey) throw new Error('PUSH_NOT_CONFIGURED');
+                var subPromise = existing
+                  ? Promise.resolve(existing)
+                  : reg.pushManager.subscribe({
+                      userVisibleOnly: true,
+                      applicationServerKey: urlBase64ToUint8Array(pubKey)
+                    });
+                return subPromise.then(function (sub) {
+                  return fetch('./api/push/subscribe', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      subscription: sub.toJSON(),
+                      env: isDevEnv ? 'dev' : 'prod'
+                    })
+                  }).then(function (res) {
+                    if (!res.ok) throw new Error('SUBSCRIBE_FAILED');
+                    setPushToggleState(true);
+                    closeAllMenus();
+                    showToast('새 경기 하이라이트 푸시 알림이 켜졌습니다!');
+                  });
+                });
+              });
+            });
+          });
+        })
+        .catch(function () {
+          closeAllMenus();
+          showToast('푸시 알림 설정 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        })
+        .finally(function () {
+          pushToggleBtn.removeAttribute('aria-busy');
+        });
+    });
+  }
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
+      getSwRegistration().then(syncPushToggleState);
     });
   }
 })();
