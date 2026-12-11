@@ -136,6 +136,19 @@ def test_match_grouping_carousel_present():
     assert "쿠팡플레이" in js
 
 
+def test_pinch_zoom_disabled_and_channel_priority():
+    html = _read("index.html")
+    css = _read("styles.css")
+    js = _read("app.js")
+    assert "user-scalable=no" in html
+    assert "maximum-scale=1" in html
+    assert "touch-action: pan-x pan-y" in css
+    assert "gesturestart" in js
+    assert "key: 'spotv', label: 'SPOTV', cls: 'badge-channel--spotv', priority: 1" in js
+    assert "key: 'official', label: '공식', cls: 'badge-channel--official', priority: 4" in js
+
+
+
 
 
 
