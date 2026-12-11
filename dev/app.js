@@ -23,6 +23,13 @@
       window.location.reload();
     });
   }
+
+  // Disable pinch-to-zoom across iOS Safari & mobile browsers while keeping 1-finger scroll/swipe smooth
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+  document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
   var storagePrefix = isDevEnv ? 'dev:' : '';
 
   // ---- Theme (Broadcast Dark default, prefers-color-scheme support, toggleable to Light) ----
@@ -125,13 +132,13 @@
   function detectChannel(h) {
     var t = String((h && h.title) || '');
     if (/SPOTV/i.test(t)) {
-      return { key: 'spotv', label: 'SPOTV', cls: 'badge-channel--spotv', priority: 3 };
+      return { key: 'spotv', label: 'SPOTV', cls: 'badge-channel--spotv', priority: 1 };
     }
     if (/^\s*\[(?:라리가|La\s*Liga)\]|쿠팡|2분\s*하이라이트|2-Minute\s*Highlights|주요\s*장면/i.test(t)) {
       var isPlayerClip = /주요\s*장면|(?:Lee\s+Kang-?in|Juli[aá]n\s+[AÁ]lvarez|Lamine\s+Yamal|이강인)\s*(?:Highlights?|주요\s*장면)/i.test(t);
-      return { key: 'coupang', label: '쿠팡플레이', cls: 'badge-channel--coupang', priority: isPlayerClip ? 4 : 2 };
+      return { key: 'coupang', label: '쿠팡플레이', cls: 'badge-channel--coupang', priority: isPlayerClip ? 3 : 2 };
     }
-    return { key: 'official', label: '공식', cls: 'badge-channel--official', priority: 1 };
+    return { key: 'official', label: '공식', cls: 'badge-channel--official', priority: 4 };
   }
 
   function extractMatchupTitle(rawTitle) {
