@@ -129,9 +129,11 @@ def test_match_grouping_carousel_present():
     css = _read("styles.css")
     assert "groupHighlightsByMatch" in js
     assert "match-section" in js and ".match-section" in css
+    assert "match-section__top" in js and ".match-section__top" in css
     assert "match-track" in js and ".match-track" in css
     assert "match-dots" in js and ".match-dots" in css
     assert "badge-channel" in js and ".badge-channel" in css
+    assert "쿠팡플레이" in js
 
 
 
