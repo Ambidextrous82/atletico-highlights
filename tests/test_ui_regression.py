@@ -124,6 +124,32 @@ def test_brand_logo_and_title_reload_page():
     assert "brand-reload" in js and "location.reload" in js
 
 
+def test_match_grouping_carousel_present():
+    js = _read("app.js")
+    css = _read("styles.css")
+    assert "groupHighlightsByMatch" in js
+    assert "match-section" in js and ".match-section" in css
+    assert "match-section__top" in js and ".match-section__top" in css
+    assert "match-track" in js and ".match-track" in css
+    assert "match-dots" in js and ".match-dots" in css
+    assert "badge-channel" in js and ".badge-channel" in css
+    assert "쿠팡플레이" in js
+
+
+def test_pinch_zoom_disabled_and_channel_priority():
+    html = _read("index.html")
+    css = _read("styles.css")
+    js = _read("app.js")
+    assert "user-scalable=no" in html
+    assert "maximum-scale=1" in html
+    assert "touch-action: pan-x pan-y" in css
+    assert "gesturestart" in js
+    assert "key: 'spotv', label: 'SPOTV', cls: 'badge-channel--spotv', priority: 1" in js
+    assert "key: 'official', label: '공식', cls: 'badge-channel--official', priority: 4" in js
+
+
+
+
 
 
 

@@ -2,8 +2,8 @@
   "meta": {
     "channel_id": "UCuzKFwdh7z2GHcIOX_tXgxA",
     "initialized_at": "2026-11-03T00:00:00Z",
-    "last_checked_at": "2026-12-11T08:54:33Z",
-    "elapsed_ms": 336
+    "last_checked_at": "2026-12-11T11:12:00Z",
+    "elapsed_ms": 569
   },
   "highlights": [
     {
@@ -13,11 +13,12 @@
       "thumbnail_url": "https://i.ytimg.com/vi/ACuDIomeVXk/maxresdefault.jpg",
       "competition": "UCL",
       "score_badge": "1-1",
-      "duration": null,
+      "duration": "2:01",
       "published_at": "2026-12-10T20:00:31Z",
       "match_id": "espn:401915366",
       "kickoff_at": "2026-12-09T20:00:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "PSV 에인트호번 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "pyZUnqImZQ8",
@@ -26,11 +27,12 @@
       "thumbnail_url": "https://i.ytimg.com/vi/pyZUnqImZQ8/maxresdefault.jpg",
       "competition": "UCL",
       "score_badge": "1-1",
-      "duration": null,
+      "duration": "11:57",
       "published_at": "2026-12-09T22:37:07Z",
       "match_id": "espn:401915366",
       "kickoff_at": "2026-12-09T20:00:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "PSV 에인트호번 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "K-Gt_HGZ03M",
@@ -43,7 +45,8 @@
       "published_at": "2026-12-06T23:51:49Z",
       "match_id": "espn:401882784",
       "kickoff_at": "2026-12-06T20:00:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "아틀레티코 마드리드 vs 레알 베티스"
     },
     {
       "video_id": "QIRDlLIaL4s",
@@ -56,7 +59,8 @@
       "published_at": "2026-12-06T23:51:46Z",
       "match_id": "espn:401882784",
       "kickoff_at": "2026-12-06T20:00:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "아틀레티코 마드리드 vs 레알 베티스"
     },
     {
       "video_id": "ytgVIVLoN9c",
@@ -65,11 +69,12 @@
       "thumbnail_url": "https://i.ytimg.com/vi/ytgVIVLoN9c/maxresdefault.jpg",
       "competition": "LaLiga",
       "score_badge": "5-6",
-      "duration": null,
+      "duration": "3:00",
       "published_at": "2026-12-06T22:23:56Z",
       "match_id": "espn:401882784",
       "kickoff_at": "2026-12-06T20:00:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "아틀레티코 마드리드 vs 레알 베티스"
     },
     {
       "video_id": "Rz6scGqb1Ww",
@@ -82,7 +87,8 @@
       "duration": "2:59",
       "match_id": "espn:401882700",
       "kickoff_at": "2026-12-02T20:30:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "바르셀로나 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "Z4JftPPUhk8",
@@ -95,7 +101,8 @@
       "duration": "3:18",
       "match_id": "espn:401882700",
       "kickoff_at": "2026-12-02T20:30:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "바르셀로나 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "Y95EIe-hl-4",
@@ -108,7 +115,8 @@
       "duration": "3:00",
       "match_id": "espn:401882700",
       "kickoff_at": "2026-12-02T20:30:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "바르셀로나 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "GUdidQCDq1A",
@@ -121,7 +129,8 @@
       "duration": "2:59",
       "match_id": "espn:401882793",
       "kickoff_at": "2026-11-28T17:30:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "엘체 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "qs2cbWlNTos",
@@ -134,7 +143,8 @@
       "duration": "2:11",
       "match_id": "espn:401882793",
       "kickoff_at": "2026-11-28T17:30:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "엘체 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "cE9SxhuH1yk",
@@ -147,7 +157,8 @@
       "duration": "2:30",
       "match_id": "espn:401882793",
       "kickoff_at": "2026-11-28T17:30:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "엘체 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "r1MaXVzjJ2g",
@@ -160,7 +171,8 @@
       "duration": "2:59",
       "match_id": "espn:401882793",
       "kickoff_at": "2026-11-28T17:30:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "엘체 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "OjYsmNi633w",
@@ -173,7 +185,8 @@
       "duration": "2:00",
       "match_id": "espn:401915291",
       "kickoff_at": "2026-11-25T20:00:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "아틀레티코 마드리드 vs 바이킹"
     },
     {
       "video_id": "Y-e_4Mydvc0",
@@ -186,7 +199,8 @@
       "duration": "2:59",
       "match_id": "espn:401882803",
       "kickoff_at": "2026-11-22T20:00:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "헤타페 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "UexQBOWojsU",
@@ -199,7 +213,8 @@
       "duration": "2:57",
       "match_id": "espn:401882803",
       "kickoff_at": "2026-11-22T20:00:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "헤타페 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "S7rXZdvxdVY",
@@ -212,7 +227,8 @@
       "duration": "2:59",
       "match_id": "espn:401882816",
       "kickoff_at": "2026-11-08T20:00:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "아틀레티코 마드리드 vs 바르셀로나"
     },
     {
       "video_id": "NiZ4Jdr8Lko",
@@ -225,7 +241,8 @@
       "duration": "1:59",
       "match_id": "espn:401915386",
       "kickoff_at": "2026-11-03T20:00:00Z",
-      "score_source": "espn"
+      "score_source": "espn",
+      "match_label": "아틀레티코 마드리드 vs 바이에른 뮌헨"
     }
   ]
 }

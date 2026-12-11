@@ -160,9 +160,11 @@ def test_enrich_from_official_matches_corrects_stale_spotv_score_and_missing_com
     assert highlights[0]["score_badge"] == "1-1"
     assert highlights[0]["score_source"] == "espn"
     assert highlights[0]["match_id"] == "espn:401915366"
+    assert highlights[0]["match_label"] == "PSV 에인트호번 vs 아틀레티코 마드리드"
     assert highlights[1]["competition"] == "LaLiga"
     assert highlights[1]["score_badge"] == "5-6"
     assert highlights[1]["score_source"] == "espn"
+    assert highlights[1]["match_label"] == "아틀레티코 마드리드 vs 레알 베티스"
 
     # Second pass is idempotent (no unnecessary file writes)
     assert enrich_from_official_matches(highlights, matches) is False
