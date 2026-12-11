@@ -162,10 +162,10 @@
 
   function pickGroupTitle(items, matchLabel) {
     if (matchLabel) return matchLabel;
-    // Fallback when ESPN match_label is unavailable: prefer English matchup title over Korean.
+    // Fallback when ESPN match_label is unavailable: prefer Korean matchup title.
     for (var i = 0; i < items.length; i += 1) {
       var cand = extractMatchupTitle(items[i].title);
-      if (cand && !/[가-힣]/.test(cand)) return cand;
+      if (cand && /[가-힣]/.test(cand)) return cand;
     }
     return extractMatchupTitle(items[0] && items[0].title);
   }

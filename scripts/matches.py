@@ -94,6 +94,105 @@ _OPPONENT_ALIASES: dict[str, tuple[str, ...]] = {
     "salzburg": ("salzburg", "잘츠부르크"),
 }
 
+_TEAM_KO_NAMES: dict[str, str] = {
+    "atletico madrid": "아틀레티코 마드리드",
+    "atletico de madrid": "아틀레티코 마드리드",
+    "real madrid": "레알 마드리드",
+    "barcelona": "바르셀로나",
+    "fc barcelona": "바르셀로나",
+    "real betis": "레알 베티스",
+    "sevilla": "세비야",
+    "valencia": "발렌시아",
+    "villarreal": "비야레알",
+    "athletic club": "아틀레틱 빌바오",
+    "athletic bilbao": "아틀레틱 빌바오",
+    "real sociedad": "레알 소시에다드",
+    "getafe": "헤타페",
+    "elche": "엘체",
+    "girona": "지로나",
+    "celta vigo": "셀타 비고",
+    "espanyol": "에스파뇰",
+    "mallorca": "마요르카",
+    "osasuna": "오사수나",
+    "rayo vallecano": "라요 바예카노",
+    "alaves": "알라베스",
+    "deportivo alaves": "알라베스",
+    "las palmas": "라스 팔마스",
+    "leganes": "레가네스",
+    "valladolid": "레알 바야돌리드",
+    "real valladolid": "레알 바야돌리드",
+    "levante": "레반테",
+    "deportivo": "데포르티보",
+    "deportivo la coruna": "데포르티보",
+    "malaga": "말라가",
+    "real oviedo": "레알 오비에도",
+    "oviedo": "오비에도",
+    "almeria": "알메리아",
+    "granada": "그라나다",
+    "cadiz": "카디스",
+    "eibar": "에이바르",
+    "real zaragoza": "사라고사",
+    "sporting gijon": "스포르팅 히혼",
+    "tenerife": "테네리페",
+    "racing santander": "라싱 산탄데르",
+    "huesca": "우에스카",
+    "mirandes": "미란데스",
+    "burgos": "부르고스",
+    "cordoba": "코르도바",
+    "albacete": "알바세테",
+    "castellon": "카스테욘",
+    "psv eindhoven": "PSV 에인트호번",
+    "bayern munich": "바이에른 뮌헨",
+    "fc bayern munich": "바이에른 뮌헨",
+    "viking fk": "바이킹",
+    "viking": "바이킹",
+    "vfb stuttgart": "슈투트가르트",
+    "borussia dortmund": "도르트문트",
+    "bayer leverkusen": "레버쿠젠",
+    "rb leipzig": "라이프치히",
+    "eintracht frankfurt": "프랑크푸르트",
+    "manchester united": "맨체스터 유나이티드",
+    "manchester city": "맨체스터 시티",
+    "liverpool": "리버풀",
+    "arsenal": "아스널",
+    "chelsea": "첼시",
+    "tottenham hotspur": "토트넘",
+    "aston villa": "아스톤 빌라",
+    "newcastle united": "뉴캐슬",
+    "paris saint-germain": "파리 생제르맹",
+    "marseille": "마르세유",
+    "olympique marseille": "마르세유",
+    "as monaco": "모나코",
+    "lille": "릴",
+    "lyon": "리옹",
+    "inter milan": "인테르",
+    "internazionale": "인테르",
+    "ac milan": "AC 밀란",
+    "juventus": "유벤투스",
+    "napoli": "나폴리",
+    "atalanta": "아탈란타",
+    "as roma": "AS 로마",
+    "lazio": "라치오",
+    "benfica": "벤피카",
+    "fc porto": "포르투",
+    "porto": "포르투",
+    "sporting cp": "스포르팅",
+    "ajax": "아약스",
+    "feyenoord": "페예노르트",
+    "celtic": "셀틱",
+    "rangers": "레인저스",
+    "club brugge": "클뤼프 브뤼허",
+    "sparta prague": "스파르타 프라하",
+    "slovan bratislava": "슬로반 브라티슬라바",
+    "fc salzburg": "잘츠부르크",
+    "red bull salzburg": "잘츠부르크",
+    "shakhtar donetsk": "샤흐타르 도네츠크",
+    "dinamo zagreb": "디나모 자그레브",
+    "galatasaray": "갈라타사라이",
+    "fenerbahce": "페네르바체",
+    "olympiacos": "올림피아코스",
+}
+
 _STOP_TOKENS = {
     "fc",
     "cf",
@@ -329,6 +428,20 @@ def match_highlight_to_official(
     return None
 
 
+def localize_team_ko(name: str) -> str:
+    """Map an ESPN English club name to its standardized Korean display name."""
+    raw = str(name or "").strip()
+    if not raw:
+        return ""
+    normed = _norm(raw)
+    if normed in _TEAM_KO_NAMES:
+        return _TEAM_KO_NAMES[normed]
+    for key, ko in _TEAM_KO_NAMES.items():
+        if key in normed:
+            return ko
+    return raw
+
+
 def enrich_from_official_matches(
     highlights: list[dict[str, Any]],
     matches: Iterable[MatchRecord],
@@ -358,7 +471,7 @@ def enrich_from_official_matches(
             "score_source": "espn",
         }
         if m.home_team and m.away_team:
-            updates["match_label"] = f"{m.home_team} vs {m.away_team}"
+            updates["match_label"] = f"{localize_team_ko(m.home_team)} vs {localize_team_ko(m.away_team)}"
         if m.competition:
             updates["competition"] = m.competition
 
