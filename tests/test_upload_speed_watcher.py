@@ -177,3 +177,80 @@ def test_poll_once_falls_back_to_text_when_screenshot_fails(tmp_path: Path):
     assert len(events) == 1
     assert captured[0][0] is None
     assert "2분 0초" in captured[0][1]
+
+
+def test_poll_once_one_shot_stops_after_first_comparison(tmp_path: Path):
+    base = {"video_id": "OLD001", "title": "기존", "published_at": "2026-12-10T20:00:00Z"}
+    v1 = {"video_id": "NEW101", "title": "첫 신규 영상", "published_at": "2026-12-13T15:00:00Z"}
+    v2 = {"video_id": "NEW202", "title": "다음 경기 영상", "published_at": "2026-12-16T22:00:00Z"}
+
+    state = {
+        "envs": {
+            "dev": {"seen_ids": ["OLD001"]},
+            "prod": {"seen_ids": ["OLD001"]},
+        },
+        "detections": {},
+    }
+    sent: list[str] = []
+
+    def fake_capture(_url: str, out_path: Path) -> Path:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(b"\x89PNG\r\n\x1a\nfake")
+        return out_path
+
+    # Step 1: DEV sees v1 -> not completed yet
+    live = {
+        watcher.DEFAULT_TARGETS[0].data_url: _payload([v1, base]),
+        watcher.DEFAULT_TARGETS[1].data_url: _payload([base]),
+    }
+    watcher.poll_once(
+        watcher.DEFAULT_TARGETS,
+        state,
+        screenshot_dir=tmp_path / "shots",
+        bot_token="tok",
+        chat_id="123",
+        fetch_fn=lambda u: live[u],
+        capture_fn=fake_capture,
+        notify_fn=lambda _t, _c, _p, cap: sent.append(cap) or {"ok": True},
+        now_fn=lambda: datetime(2026, 12, 13, 15, 1, 0, tzinfo=timezone.utc),
+        one_shot=True,
+    )
+    assert not state.get("completed")
+    assert len(sent) == 1
+
+    # Step 2: PROD sees v1 -> comparison complete, auto-stop notice appended
+    live[watcher.DEFAULT_TARGETS[1].data_url] = _payload([v1, base])
+    watcher.poll_once(
+        watcher.DEFAULT_TARGETS,
+        state,
+        screenshot_dir=tmp_path / "shots",
+        bot_token="tok",
+        chat_id="123",
+        fetch_fn=lambda u: live[u],
+        capture_fn=fake_capture,
+        notify_fn=lambda _t, _c, _p, cap: sent.append(cap) or {"ok": True},
+        now_fn=lambda: datetime(2026, 12, 13, 15, 45, 0, tzinfo=timezone.utc),
+        one_shot=True,
+    )
+    assert state.get("completed") is True
+    assert len(sent) == 2
+    assert "자동 감시를 종료합니다" in sent[1]
+
+    # Step 3: Next match v2 appears -> completely ignored because completed=True
+    live[watcher.DEFAULT_TARGETS[0].data_url] = _payload([v2, v1, base])
+    live[watcher.DEFAULT_TARGETS[1].data_url] = _payload([v2, v1, base])
+    events = watcher.poll_once(
+        watcher.DEFAULT_TARGETS,
+        state,
+        screenshot_dir=tmp_path / "shots",
+        bot_token="tok",
+        chat_id="123",
+        fetch_fn=lambda u: live[u],
+        capture_fn=fake_capture,
+        notify_fn=lambda _t, _c, _p, cap: sent.append(cap) or {"ok": True},
+        now_fn=lambda: datetime(2026, 12, 16, 22, 2, 0, tzinfo=timezone.utc),
+        one_shot=True,
+    )
+    assert events == []
+    assert len(sent) == 2
+

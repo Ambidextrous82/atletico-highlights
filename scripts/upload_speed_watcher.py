@@ -362,6 +362,17 @@ def send_telegram_photo(
         return resp.json()
 
 
+def has_completed_comparison(state: dict[str, Any]) -> bool:
+    """Return True once at least one newly detected video has been seen on both DEV and PROD."""
+    detections = state.get("detections")
+    if not isinstance(detections, dict):
+        return False
+    return any(
+        isinstance(rec, dict) and bool(rec.get("dev")) and bool(rec.get("prod"))
+        for rec in detections.values()
+    )
+
+
 def poll_once(
     targets: tuple[EnvTarget, ...],
     state: dict[str, Any],
@@ -374,8 +385,12 @@ def poll_once(
     notify_fn: Callable[[str, str, Path | None, str], dict[str, Any]] = send_telegram_photo,
     now_fn: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
     dry_run: bool = False,
+    one_shot: bool = False,
 ) -> list[dict[str, Any]]:
     """Run one poll cycle across all target environments and report any newly live videos."""
+    if one_shot and state.get("completed"):
+        return []
+
     events: list[dict[str, Any]] = []
     envs_state = state.setdefault("envs", {})
     detections = state.setdefault("detections", {})
@@ -445,6 +460,7 @@ def poll_once(
                 "screenshot": str(saved_shot) if saved_shot else None,
             }
 
+        completed_now = one_shot and has_completed_comparison(state)
         caption = build_report_caption(
             target,
             new_items,
@@ -452,6 +468,12 @@ def poll_once(
             detections,
             last_checked_at=last_checked_at,
         )
+        if completed_now:
+            footer = "\n\n✅ 1회 속도 비교 보고 완료 — 자동 감시를 종료합니다."
+            if len(caption) + len(footer) <= TELEGRAM_CAPTION_LIMIT:
+                caption = caption + footer
+            state["completed"] = True
+            state["completed_at"] = detected_iso
 
         # Update seen_ids so we never duplicate alerts even if Telegram fails once
         env_rec["seen_ids"] = sorted(seen.union(video_map.keys()))
@@ -477,6 +499,10 @@ def poll_once(
                 "sent": sent,
             }
         )
+
+        if completed_now:
+            _log("One-shot DEV vs PROD comparison completed; marking watcher finished.")
+            break
 
     return events
 
@@ -534,6 +560,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="Do not send Telegram notifications.")
     parser.add_argument("--test-snapshot", action="store_true", help="Capture live dev & prod snapshots now.")
     parser.add_argument("--send-telegram", action="store_true", help="Send test snapshots to Telegram.")
+    mode_group = parser.add_mutually_exclusive_group()
+    mode_group.add_argument(
+        "--one-shot",
+        dest="one_shot",
+        action="store_true",
+        default=None,
+        help="Stop automatically after completing one DEV vs PROD comparison (default).",
+    )
+    mode_group.add_argument(
+        "--continuous",
+        dest="one_shot",
+        action="store_false",
+        help="Keep watching every match continuously.",
+    )
     parser.add_argument(
         "--interval",
         type=int,
@@ -557,6 +597,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    env_one_shot = os.environ.get("WATCHER_ONE_SHOT", "1").strip().lower() not in ("0", "false", "no")
+    one_shot = env_one_shot if args.one_shot is None else bool(args.one_shot)
+
     bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     state_path = Path(args.state_file)
@@ -577,8 +620,13 @@ def main(argv: list[str] | None = None) -> int:
     signal.signal(signal.SIGTERM, _handle_signal)
     signal.signal(signal.SIGINT, _handle_signal)
 
+    initial_state = load_state(state_path)
+    if one_shot and initial_state.get("completed"):
+        _log("One-shot comparison already completed earlier; exiting cleanly.")
+        return 0
+
     _log(
-        f"Starting upload speed watcher (interval={args.interval}s, "
+        f"Starting upload speed watcher (interval={args.interval}s, one_shot={one_shot}, "
         f"state={state_path}, screenshots={screenshot_dir}, telegram={'on' if (bot_token and chat_id) else 'off'})"
     )
 
@@ -591,6 +639,7 @@ def main(argv: list[str] | None = None) -> int:
             bot_token=bot_token,
             chat_id=chat_id,
             dry_run=args.dry_run,
+            one_shot=one_shot,
         )
         save_state(state_path, state)
         try:
@@ -599,6 +648,8 @@ def main(argv: list[str] | None = None) -> int:
                     {
                         "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                         "intervalSec": args.interval,
+                        "oneShot": one_shot,
+                        "completed": bool(state.get("completed")),
                         "devCount": len(state.get("envs", {}).get("dev", {}).get("seen_ids", [])),
                         "prodCount": len(state.get("envs", {}).get("prod", {}).get("seen_ids", [])),
                         "trackedDetections": len(state.get("detections", {})),
@@ -611,7 +662,7 @@ def main(argv: list[str] | None = None) -> int:
         except Exception:
             pass
 
-        if args.once or _STOP:
+        if args.once or _STOP or (one_shot and state.get("completed")):
             break
 
         for _ in range(max(1, args.interval)):
