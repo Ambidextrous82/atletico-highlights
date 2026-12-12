@@ -27,6 +27,7 @@ from fetcher import (  # noqa: E402
     MultiRssFeedSource,
     RssFeedSource,
     VideoFetcher,
+    detect_youtube_shorts,
     parse_published,
     resolve_video_durations,
 )
@@ -206,6 +207,11 @@ def run_sync(
             continue
         known.add(v.video_id)
         candidates.append((v, c))
+
+    if candidates and use_net:
+        short_ids = detect_youtube_shorts([v.video_id for v, _ in candidates])
+        if short_ids:
+            candidates = [(v, c) for v, c in candidates if v.video_id not in short_ids]
 
     durations = {}
     if candidates and use_net:
