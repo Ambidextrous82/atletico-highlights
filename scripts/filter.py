@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 EXCLUDE_TITLE_RE = re.compile(
-    r"(?:#shorts"
+    r"(?:#shorts|\bshorts\b|쇼츠|숏폼"
     r"|\b(?:training|entrenamiento|press|interview|entrevista|directo|live"
     r"|preview|previa|vlog|femenino|madrileño|legends|juvenil|youth(?:\s*league)?)\b"
     r"|유스\s*리그"
@@ -43,8 +43,14 @@ COMPETITIONS = [
     (re.compile(r"\b(?:friendly|amistoso)\b", re.IGNORECASE), "Friendly"),
 ]
 
+# Coupang Play official match highlights/player scenes always start with a bracketed
+# competition tag (e.g. "[라리가] ...", "[La Liga] ..."), whereas vertical/short-form
+# promo clips use pipe/bar separators without a leading bracketed competition prefix.
+COUPANG_OFFICIAL_PREFIX_RE = re.compile(r"^\s*\[[^\]]+\]")
 COUPANG_EXCLUDE_RE = re.compile(
-    r"(?:#shorts|예고|노리는|프리뷰|인터뷰|직캠"
+    r"(?:#shorts|\bshorts\b|쇼츠|숏폼|예고|노리는|프리뷰|인터뷰|직캠"
+    r"|다시\s*보시죠|명경기"
+    r"|\s+[|｜l]\s*쿠팡플레이|쿠팡플레이\s*[|｜l]\s+"
     r"|라민\s*야말|Lamine\s+Yamal|레반도프스키|Lewandowski"
     r"|비니시우스|Vin[ií]cius|음바페|Mbapp[eé]|벨링엄|Bellingham|하피냐|Raphinha)",
     re.IGNORECASE,
@@ -81,6 +87,8 @@ def is_highlight(title: str, url: str = "", source: str = "atletico") -> bool:
         return False
     if source in ("coupang", "spotv"):
         if COUPANG_EXCLUDE_RE.search(title):
+            return False
+        if source == "coupang" and not COUPANG_OFFICIAL_PREFIX_RE.search(title):
             return False
         if COUPANG_KANGIN_RE.search(title) and COUPANG_ATLETI_RE.search(title) and (COUPANG_HL_RE.search(title) or COUPANG_SCENE_RE.search(title)):
             return True

@@ -110,6 +110,10 @@ def test_coupang_highlights_pass(title):
     "title",
     [
         "리그 4호골 노리는 이강인 l AT. 마드리드 vs 레알 베티스 l 쿠팡플레이",
+        "지난 주말에 있었던 명경기를 다시 보시죠!  l 쿠팡플레이 l AT. 마드리드 vs 레알 베티스 하이라이트",
+        "AT. 마드리드 vs 레알 베티스 하이라이트 | 쿠팡플레이",
+        "[라리가] 15R AT. 마드리드 vs 레알 베티스 하이라이트 쇼츠",
+        "[라리가] 15R AT. 마드리드 vs 레알 베티스 숏폼 하이라이트",
         "[라리가] 23R 바르셀로나 vs AT. 마드리드 라민 야말 주요장면",
         "[La Liga] 23R Barcelona vs. AT. Madrid Lamine Yamal Highlights",
         "[A매치] 대한민국 vs 요르단 이강인 주요장면",
@@ -120,3 +124,61 @@ def test_coupang_highlights_pass(title):
 )
 def test_coupang_non_highlights_blocked(title):
     assert not is_highlight(title, "https://www.youtube.com/watch?v=x", source="coupang")
+
+
+def test_shorts_title_keywords_blocked_all_sources():
+    assert not is_highlight("Atlético vs Betis HIGHLIGHTS Shorts", "https://www.youtube.com/watch?v=x")
+    assert not is_highlight("[26/27 UCL] PSV vs AT 마드리드 쇼츠 하이라이트", "https://www.youtube.com/watch?v=x", source="spotv")
+    assert not is_highlight("[26/27 UCL] PSV vs AT 마드리드 숏폼 하이라이트", "https://www.youtube.com/watch?v=x", source="spotv")
+
+
+def test_sync_drops_detected_youtube_shorts(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+    import fetcher
+    import sync
+
+    class FakeFetcher(fetcher.VideoFetcher):
+        def fetch(self):
+            return [
+                fetcher.Video(
+                    "SHORT01",
+                    "[라리가] 16R 발렌시아 vs AT. 마드리드 2분 하이라이트",
+                    "https://www.youtube.com/watch?v=SHORT01",
+                    datetime(2026, 12, 13, 15, 0, tzinfo=timezone.utc),
+                    source="coupang",
+                ),
+                fetcher.Video(
+                    "REAL001",
+                    "[라리가] 16R 발렌시아 vs AT. 마드리드 2분 하이라이트",
+                    "https://www.youtube.com/watch?v=REAL001",
+                    datetime(2026, 12, 13, 15, 1, tzinfo=timezone.utc),
+                    source="coupang",
+                ),
+            ]
+
+    monkeypatch.setattr(sync, "detect_youtube_shorts", lambda ids: {"SHORT01"} & set(ids))
+    monkeypatch.setattr(sync, "resolve_video_durations", lambda ids: {vid: "2:59" for vid in ids})
+    monkeypatch.setattr(sync, "fetch_espn_matches", lambda: [])
+    monkeypatch.setattr(sync, "fetch_espn_upcoming_kickoffs", lambda: [])
+
+    data_path = tmp_path / "highlights.json"
+    res = sync.run_sync(
+        FakeFetcher(),
+        path=data_path,
+        now=datetime(2026, 12, 13, 15, 5, tzinfo=timezone.utc),
+        resolve_duration=True,
+    )
+    # First run initializes initialized_at=now so let's seed an earlier initialized_at
+    data_path.write_text(
+        '{"meta":{"initialized_at":"2026-11-03T00:00:00Z"},"highlights":[]}\n',
+        encoding="utf-8",
+    )
+    res = sync.run_sync(
+        FakeFetcher(),
+        path=data_path,
+        now=datetime(2026, 12, 13, 15, 5, tzinfo=timezone.utc),
+        resolve_duration=True,
+    )
+    added_ids = [h["video_id"] for h in res["added"]]
+    assert added_ids == ["REAL001"]
+
