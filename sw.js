@@ -1,6 +1,6 @@
 /* Light service worker: network-first for both data and app shell so HTML/JS
    versions never go out of sync, with cache fallback when offline. */
-const CACHE = "atleti-shell-v31";
+const CACHE = "atleti-shell-v32";
 const SHELL = [
   "./",
   "./index.html",
@@ -49,35 +49,34 @@ self.addEventListener("fetch", (event) => {
   if (swScopePath === "/" && (url.pathname === "/dev" || url.pathname.startsWith("/dev/"))) return;
 
   if (url.pathname.endsWith("/data/highlights.json")) {
+    let cacheWrite = Promise.resolve();
+    const networkFetch = fetch(req, { cache: "no-store" }).then((res) => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        cacheWrite = caches.open(CACHE).then((c) => c.put(req, copy));
+      }
+      return res;
+    });
+    event.waitUntil(networkFetch.then(() => cacheWrite).catch(() => undefined));
     event.respondWith(
-      caches.match(req).then((cached) => {
-        const networkFetch = fetch(req, { cache: "no-store" })
-          .then((res) => {
-            if (res && res.ok) {
-              const copy = res.clone();
-              caches.open(CACHE).then((c) => c.put(req, copy));
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || networkFetch;
-      })
+      caches.match(req).then((cached) => cached || networkFetch.catch(() => cached))
     );
     return;
   }
 
+  let shellCacheWrite = Promise.resolve();
+  const shellFetch = fetch(req, { cache: "no-cache" }).then((res) => {
+    if (res && res.ok) {
+      const copy = res.clone();
+      shellCacheWrite = caches.open(CACHE).then((c) => c.put(req, copy));
+    }
+    return res;
+  });
+  event.waitUntil(shellFetch.then(() => shellCacheWrite).catch(() => undefined));
   event.respondWith(
-    fetch(req, { cache: "no-cache" })
-      .then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() =>
-        caches.match(req).then((cached) => cached || (req.mode === "navigate" ? caches.match("./index.html") : undefined))
-      )
+    shellFetch.catch(() =>
+      caches.match(req).then((cached) => cached || (req.mode === "navigate" ? caches.match("./index.html") : undefined))
+    )
   );
 });
 
