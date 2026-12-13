@@ -262,3 +262,37 @@ def test_run_sync_enriches_spotv_immediately_from_official_matches(tmp_path):
     assert item["competition"] == "UCL"
     assert item["score_source"] == "espn"
     assert item["match_id"] == "espn:401915366"
+
+
+def test_espn_team_id_disambiguates_other_atletico_clubs():
+    from matches import ATLETI_ESPN_TEAM_ID, _is_atleti, _opponent_tokens
+
+    ev = _espn_event(
+        "401988888",
+        "2026-08-05T19:00Z",
+        "club.friendly",
+        "Club Friendly",
+        "Atlético Mineiro",
+        "1",
+        "Atlético Madrid",
+        "2",
+    )
+    ev["competitions"][0]["competitors"][0]["team"]["id"] = "7632"
+    ev["competitions"][0]["competitors"][1]["team"]["id"] = ATLETI_ESPN_TEAM_ID
+
+    records = parse_espn_schedule({"events": [ev]})
+    assert len(records) == 1
+    rec = records[0]
+    assert rec.home_team_id == "7632"
+    assert rec.away_team_id == ATLETI_ESPN_TEAM_ID
+
+    tokens = _opponent_tokens(rec)
+    assert "mineiro" in tokens
+    assert "madrid" not in tokens
+
+    # Fallback without IDs must also reject other Atletico clubs
+    assert _is_atleti("Atlético Mineiro") is False
+    assert _is_atleti("Atlético Goianiense") is False
+    assert _is_atleti("Atlético Madrid") is True
+    assert _is_atleti("Atlético de Madrid") is True
+
