@@ -232,6 +232,8 @@ class MatchRecord:
     home_abbr: str
     away_abbr: str
     score_badge: str  # Regular/extra-time home-away score only (no penalty shootout)
+    home_team_id: str = ""
+    away_team_id: str = ""
 
 
 def _strip_accents(text: str) -> str:
@@ -243,9 +245,16 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", _strip_accents(text).lower()).strip()
 
 
-def _is_atleti(name: str) -> bool:
+def _is_atleti(name: str, team_id: str = "") -> bool:
+    tid = str(team_id or "").strip()
+    if tid:
+        return tid == ATLETI_ESPN_TEAM_ID
     n = _norm(name)
-    return "atletico" in n or n == "atm"
+    return (
+        "atletico madrid" in n
+        or "atletico de madrid" in n
+        or n in ("atletico", "atm")
+    )
 
 
 def map_espn_competition(slug: str, name: str = "") -> Optional[str]:
@@ -321,6 +330,8 @@ def parse_espn_schedule(payload: dict[str, Any]) -> list[MatchRecord]:
                 home_abbr=str(home_t.get("abbreviation") or ""),
                 away_abbr=str(away_t.get("abbreviation") or ""),
                 score_badge=f"{home_score}-{away_score}",
+                home_team_id=str(home_t.get("id") or home.get("id") or ""),
+                away_team_id=str(away_t.get("id") or away.get("id") or ""),
             )
         )
 
@@ -376,7 +387,11 @@ def fetch_espn_upcoming_kickoffs(
 
 
 def _opponent_tokens(match: MatchRecord) -> set[str]:
-    if _is_atleti(match.home_team):
+    if match.home_team_id == ATLETI_ESPN_TEAM_ID:
+        names = (match.away_team, match.away_short, match.away_abbr)
+    elif match.away_team_id == ATLETI_ESPN_TEAM_ID:
+        names = (match.home_team, match.home_short, match.home_abbr)
+    elif _is_atleti(match.home_team, match.home_team_id):
         names = (match.away_team, match.away_short, match.away_abbr)
     else:
         names = (match.home_team, match.home_short, match.home_abbr)
