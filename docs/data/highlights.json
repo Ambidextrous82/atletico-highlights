@@ -2,8 +2,8 @@
   "meta": {
     "channel_id": "UCuzKFwdh7z2GHcIOX_tXgxA",
     "initialized_at": "2026-11-03T00:00:00Z",
-    "last_checked_at": "2026-12-13T18:46:06Z",
-    "elapsed_ms": 614,
+    "last_checked_at": "2026-12-13T19:47:18Z",
+    "elapsed_ms": 566,
     "upcoming_kickoffs": [
       "2026-12-16T20:00:00Z",
       "2026-12-20T15:15:00Z",
@@ -24,9 +24,13 @@
       "url": "https://www.youtube.com/watch?v=Blo4O7uYJLk",
       "thumbnail_url": "https://i.ytimg.com/vi/Blo4O7uYJLk/maxresdefault.jpg",
       "competition": "LaLiga",
-      "score_badge": null,
+      "score_badge": "2-2",
       "duration": "3:13",
-      "published_at": "2026-12-13T18:28:59Z"
+      "published_at": "2026-12-13T18:28:59Z",
+      "match_id": "espn:401882776",
+      "kickoff_at": "2026-12-13T13:00:00Z",
+      "score_source": "espn",
+      "match_label": "아틀레티코 마드리드 vs 발렌시아"
     },
     {
       "video_id": "GBYbx7aoDhI",
@@ -34,9 +38,13 @@
       "url": "https://www.youtube.com/watch?v=GBYbx7aoDhI",
       "thumbnail_url": "https://i.ytimg.com/vi/GBYbx7aoDhI/maxresdefault.jpg",
       "competition": "LaLiga",
-      "score_badge": null,
+      "score_badge": "2-2",
       "duration": "2:59",
-      "published_at": "2026-12-13T18:28:54Z"
+      "published_at": "2026-12-13T18:28:54Z",
+      "match_id": "espn:401882776",
+      "kickoff_at": "2026-12-13T13:00:00Z",
+      "score_source": "espn",
+      "match_label": "아틀레티코 마드리드 vs 발렌시아"
     },
     {
       "video_id": "ACuDIomeVXk",
