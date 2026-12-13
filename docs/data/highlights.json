@@ -2,10 +2,24 @@
   "meta": {
     "channel_id": "UCuzKFwdh7z2GHcIOX_tXgxA",
     "initialized_at": "2026-11-03T00:00:00Z",
-    "last_checked_at": "2026-12-13T19:47:18Z",
-    "elapsed_ms": 815
+    "last_checked_at": "2026-12-13T23:04:47Z",
+    "elapsed_ms": 681
   },
   "highlights": [
+    {
+      "video_id": "maSaUo9JiEc",
+      "title": "Atlético de Madrid 2-2 Valencia | ⚽ Copete (OG) & Grimaldo | HIGHLIGHTS - 26/27 LaLiga, MD16",
+      "url": "https://www.youtube.com/watch?v=maSaUo9JiEc",
+      "thumbnail_url": "https://i.ytimg.com/vi/maSaUo9JiEc/maxresdefault.jpg",
+      "competition": "LaLiga",
+      "score_badge": "2-2",
+      "duration": "3:01",
+      "published_at": "2026-12-13T22:05:02Z",
+      "match_id": "espn:401882776",
+      "kickoff_at": "2026-12-13T13:00:00Z",
+      "score_source": "espn",
+      "match_label": "아틀레티코 마드리드 vs 발렌시아"
+    },
     {
       "video_id": "Blo4O7uYJLk",
       "title": "[라리가] 16R AT. 마드리드 vs 발렌시아 이강인 주요장면",
