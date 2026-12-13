@@ -2,10 +2,38 @@
   "meta": {
     "channel_id": "UCuzKFwdh7z2GHcIOX_tXgxA",
     "initialized_at": "2026-11-03T00:00:00Z",
-    "last_checked_at": "2026-12-13T17:10:57Z",
-    "elapsed_ms": 343
+    "last_checked_at": "2026-12-13T19:47:18Z",
+    "elapsed_ms": 815
   },
   "highlights": [
+    {
+      "video_id": "Blo4O7uYJLk",
+      "title": "[라리가] 16R AT. 마드리드 vs 발렌시아 이강인 주요장면",
+      "url": "https://www.youtube.com/watch?v=Blo4O7uYJLk",
+      "thumbnail_url": "https://i.ytimg.com/vi/Blo4O7uYJLk/maxresdefault.jpg",
+      "competition": "LaLiga",
+      "score_badge": "2-2",
+      "duration": "3:13",
+      "published_at": "2026-12-13T18:28:59Z",
+      "match_id": "espn:401882776",
+      "kickoff_at": "2026-12-13T13:00:00Z",
+      "score_source": "espn",
+      "match_label": "아틀레티코 마드리드 vs 발렌시아"
+    },
+    {
+      "video_id": "GBYbx7aoDhI",
+      "title": "[라리가] 16R AT. 마드리드 vs 발렌시아 2분 하이라이트",
+      "url": "https://www.youtube.com/watch?v=GBYbx7aoDhI",
+      "thumbnail_url": "https://i.ytimg.com/vi/GBYbx7aoDhI/maxresdefault.jpg",
+      "competition": "LaLiga",
+      "score_badge": "2-2",
+      "duration": "2:59",
+      "published_at": "2026-12-13T18:28:54Z",
+      "match_id": "espn:401882776",
+      "kickoff_at": "2026-12-13T13:00:00Z",
+      "score_source": "espn",
+      "match_label": "아틀레티코 마드리드 vs 발렌시아"
+    },
     {
       "video_id": "ACuDIomeVXk",
       "title": "PSV 1-1 Atlético de Madrid | ⚽ Grimaldo | HIGHLIGHTS, 2026/27 UCL - MD6",
