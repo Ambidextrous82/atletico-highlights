@@ -52,3 +52,24 @@ def test_parse_branches():
     assert parse_branches("main, dev") == ["main", "dev"]
     assert parse_branches("") == ["main", "dev"]
     assert parse_branches("main") == ["main"]
+
+
+def test_load_cached_kickoffs_from_highlights_json(tmp_path):
+    import json
+    from realtime_worker import load_cached_kickoffs
+
+    p = tmp_path / "highlights.json"
+    p.write_text(
+        json.dumps(
+            {
+                "meta": {"upcoming_kickoffs": ["2026-12-13T13:00:00Z"]},
+                "highlights": [{"kickoff_at": "2026-12-09T20:00:00Z"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    kos = load_cached_kickoffs(p)
+    assert len(kos) == 2
+    assert kos[0] == datetime(2026, 12, 9, 20, 0, tzinfo=timezone.utc)
+    assert kos[1] == datetime(2026, 12, 13, 13, 0, tzinfo=timezone.utc)
+
