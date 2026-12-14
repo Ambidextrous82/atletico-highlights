@@ -141,7 +141,7 @@ def resolve_video_durations(
     return resolved
 
 
-def is_youtube_short(video_id: str, timeout: float = 5.0) -> bool:
+def is_youtube_short(video_id: str, timeout: float = 5.0, client=None) -> bool:
     """Return True if YouTube serves `/shorts/<video_id>` with HTTP 200 (real Shorts).
 
     Regular horizontal videos return HTTP 303 redirecting to `/watch?v=<video_id>`.
@@ -151,33 +151,47 @@ def is_youtube_short(video_id: str, timeout: float = 5.0) -> bool:
 
     if not video_id:
         return False
+    url = f"https://www.youtube.com/shorts/{video_id}"
     try:
-        resp = httpx.head(
-            f"https://www.youtube.com/shorts/{video_id}",
-            headers={"User-Agent": "Mozilla/5.0"},
-            follow_redirects=False,
-            timeout=timeout,
-        )
+        if client is not None:
+            resp = client.head(url)
+        else:
+            resp = httpx.head(
+                url,
+                headers={"User-Agent": "Mozilla/5.0"},
+                follow_redirects=False,
+                timeout=timeout,
+            )
         return resp.status_code == 200
     except Exception:
         return False
 
 
 def detect_youtube_shorts(video_ids: List[str], timeout: float = 5.0) -> set[str]:
-    """Check candidate video IDs in parallel and return the subset that are YouTube Shorts."""
+    """Check candidate video IDs in parallel using a shared HTTP connection pool."""
+    import httpx
+
     unique_ids = [vid for vid in dict.fromkeys(video_ids) if vid]
     if not unique_ids:
         return set()
     shorts: set[str] = set()
-    with ThreadPoolExecutor(max_workers=min(8, len(unique_ids))) as executor:
-        future_to_id = {executor.submit(is_youtube_short, vid, timeout): vid for vid in unique_ids}
-        for future in as_completed(future_to_id):
-            vid = future_to_id[future]
-            try:
-                if future.result():
-                    shorts.add(vid)
-            except Exception:
-                pass
+    with httpx.Client(
+        headers={"User-Agent": "Mozilla/5.0"},
+        follow_redirects=False,
+        timeout=timeout,
+    ) as client:
+        with ThreadPoolExecutor(max_workers=min(8, len(unique_ids))) as executor:
+            future_to_id = {
+                executor.submit(is_youtube_short, vid, timeout, client): vid
+                for vid in unique_ids
+            }
+            for future in as_completed(future_to_id):
+                vid = future_to_id[future]
+                try:
+                    if future.result():
+                        shorts.add(vid)
+                except Exception:
+                    pass
     return shorts
 
 
