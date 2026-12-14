@@ -59,6 +59,50 @@
     updateThemeMeta(next);
   });
 
+  // ---- Hide Score (spoiler-free mode, persisted in localStorage) ----
+  var hideScore = false;
+  try { hideScore = localStorage.getItem(storagePrefix + 'hide-score') === '1'; } catch (e) {}
+  var scoreHideToggleBtn = $('score-hide-toggle');
+
+  function maskTitleScore(rawTitle) {
+    var t = String(rawTitle || '');
+    if (!hideScore || !t) return t;
+    // Strip goalscorer segment (e.g. "| ⚽ Copete (OG) & Grimaldo")
+    t = t.replace(/\s*[\|｜]\s*⚽[^\|｜]*(?=[\|｜]|$)/g, ' ');
+    // Replace match scores (0-12) with "vs" without touching seasons like 26/27 or 25-26
+    t = t.replace(/(?<!\d)(?:[0-9]|1[0-2])\s*-\s*(?:[0-9]|1[0-2])(?!\d)/g, 'vs');
+    return t.replace(/\s+/g, ' ').trim();
+  }
+
+  function applyHideScoreState(on) {
+    hideScore = Boolean(on);
+    root.setAttribute('data-hide-score', hideScore ? 'true' : 'false');
+    if (scoreHideToggleBtn) {
+      scoreHideToggleBtn.setAttribute('aria-checked', hideScore ? 'true' : 'false');
+    }
+    var titles = document.querySelectorAll('.card__title[data-raw-title]');
+    titles.forEach(function (node) {
+      var raw = node.getAttribute('data-raw-title') || '';
+      var display = maskTitleScore(raw);
+      node.textContent = display;
+      var parentCard = node.closest('.card');
+      if (parentCard) {
+        parentCard.setAttribute('aria-label', (display || '하이라이트') + ' - YouTube에서 보기');
+      }
+    });
+  }
+  applyHideScoreState(hideScore);
+
+  if (scoreHideToggleBtn) {
+    scoreHideToggleBtn.addEventListener('click', function () {
+      var next = !hideScore;
+      try { localStorage.setItem(storagePrefix + 'hide-score', next ? '1' : '0'); } catch (e) {}
+      applyHideScoreState(next);
+      closeAllMenus();
+      showToast(next ? '스코어가 숨겨졌습니다.' : '스코어가 표시됩니다.');
+    });
+  }
+
   // ---- KST helpers ----
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function kst(iso) {
@@ -222,11 +266,13 @@
   function card(h) {
     var id = encodeURIComponent(h.video_id);
     var ch = detectChannel(h);
+    var rawTitle = h.title || '';
+    var displayTitle = maskTitleScore(rawTitle);
     var a = el('a', 'card');
     a.href = 'https://www.youtube.com/watch?v=' + id;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.setAttribute('aria-label', (h.title || '하이라이트') + ' - YouTube에서 보기');
+    a.setAttribute('aria-label', (displayTitle || '하이라이트') + ' - YouTube에서 보기');
 
     var thumb = el('div', 'card__thumb');
     var img = document.createElement('img');
@@ -259,7 +305,9 @@
     var metaRow = el('div', 'card__meta-row');
     metaRow.appendChild(el('span', 'badge-channel ' + ch.cls, ch.label));
     body.appendChild(metaRow);
-    body.appendChild(el('h3', 'card__title', h.title || ''));
+    var titleEl = el('h3', 'card__title', displayTitle);
+    titleEl.setAttribute('data-raw-title', rawTitle);
+    body.appendChild(titleEl);
     body.appendChild(el('div', 'card__date', kst(h.published_at) || ''));
     a.appendChild(body);
     return a;
