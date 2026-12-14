@@ -345,7 +345,7 @@
       $('empty').hidden = false;
       var since = kst(meta.initialized_at);
       $('empty-desc').textContent = (since ? '기준 시각(' + since + ') 이후 ' : '') +
-        '공식 채널(@atleticodemadrid)에 업로드되는 경기 하이라이트만 자동으로 수집되어 이곳에 표시됩니다.';
+        '공식 채널 · 쿠팡플레이 · SPOTV의 경기 하이라이트 영상들이 자동으로 모여 이곳에 표시됩니다.';
       return;
     }
     $('empty').hidden = true;
@@ -728,7 +728,7 @@
     shareKakaoBtn.addEventListener('click', function () {
       closeAllMenus();
       var isDevPath = /^\/dev(\/|$)/.test(window.location.pathname);
-      var bannerUrl = shareOrigin + (isDevPath ? '/dev' : '') + '/icons/og-banner.png?v=2';
+      var bannerUrl = shareOrigin + (isDevPath ? '/dev' : '') + '/icons/og-banner.png?v=3';
 
       try {
         if (window.Kakao) {
@@ -739,7 +739,7 @@
             objectType: 'feed',
             content: {
               title: 'Atleti Highlights',
-              description: '아틀레티코 마드리드 공식 채널 · 쿠팡플레이 · SPOTV 경기 하이라이트 모음',
+              description: '아틀레티코 마드리드 공식 채널 · 쿠팡플레이 · SPOTV 공식 하이라이트 영상들을 한곳에',
               imageUrl: bannerUrl,
               imageWidth: 1200,
               imageHeight: 630,
@@ -778,7 +778,7 @@
       closeAllMenus();
       navigator.share({
         title: 'Atleti Highlights',
-        text: '아틀레티코 마드리드 경기 하이라이트 모음',
+        text: '아틀레티코 마드리드 공식 하이라이트 영상들을 한곳에',
         url: shareUrl
       }).catch(function () {});
     });

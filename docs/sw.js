@@ -1,11 +1,11 @@
 /* Light service worker: network-first for both data and app shell so HTML/JS
    versions never go out of sync, with cache fallback when offline. */
-const CACHE = "atleti-shell-v32";
+const CACHE = "atleti-shell-v33";
 const SHELL = [
   "./",
   "./index.html",
   "./styles.css?v=23",
-  "./app.js?v=27",
+  "./app.js?v=28",
   "./manifest.webmanifest?v=11",
   "./icons/favicon-crest.png?v=10",
   "./icons/icon-192.png?v=10",
@@ -13,7 +13,7 @@ const SHELL = [
   "./icons/icon-maskable-192.png?v=10",
   "./icons/icon-maskable-512.png?v=10",
   "./icons/apple-touch-icon.png?v=10",
-  "./icons/og-banner.png?v=2",
+  "./icons/og-banner.png?v=3",
 ];
 
 self.addEventListener("install", (event) => {
