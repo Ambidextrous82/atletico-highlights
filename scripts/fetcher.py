@@ -251,16 +251,151 @@ class RssFeedSource(VideoFetcher):
                 client.close()
 
 
-class MultiRssFeedSource(VideoFetcher):
-    def __init__(self, channels=DEFAULT_CHANNELS, timeout: float = 15.0):
-        self.sources = [
-            RssFeedSource(
-                feed_url=f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}",
-                timeout=timeout,
-                source=name,
+def uploads_playlist_id(channel_id: str) -> str:
+    """Convert a YouTube channel ID ('UC...') to its official uploads playlist ID ('UU...')."""
+    cid = (channel_id or "").strip()
+    if cid.startswith("UC") and len(cid) > 2:
+        return "UU" + cid[2:]
+    return cid
+
+
+def parse_playlist_items(payload: dict, source: str = "atletico") -> List[Video]:
+    """Parse YouTube Data API v3 playlistItems.list JSON into Video objects."""
+    videos: List[Video] = []
+    for item in payload.get("items") or []:
+        if not isinstance(item, dict):
+            continue
+        snippet = item.get("snippet") or {}
+        content = item.get("contentDetails") or {}
+        res_id = snippet.get("resourceId") or {}
+        vid = str(content.get("videoId") or res_id.get("videoId") or "").strip()
+        title = str(snippet.get("title") or "").strip()
+        published = str(content.get("videoPublishedAt") or snippet.get("publishedAt") or "").strip()
+        if not vid or not published or title in ("Private video", "Deleted video"):
+            continue
+        url = f"https://www.youtube.com/watch?v={vid}"
+        videos.append(Video(vid, title, url, parse_published(published), source=source))
+    return videos
+
+
+class YouTubePlaylistApiSource(VideoFetcher):
+    """Real-time YouTube Data API v3 uploads playlist fetcher (1 quota unit/call, up to 25 items)."""
+
+    API_URL = "https://www.googleapis.com/youtube/v3/playlistItems"
+
+    def __init__(
+        self,
+        channel_id: str = CHANNEL_ID,
+        api_key: str | None = None,
+        max_results: int = 25,
+        timeout: float = 10.0,
+        client=None,
+        source: str = "atletico",
+    ):
+        self.channel_id = channel_id
+        self.playlist_id = uploads_playlist_id(channel_id)
+        self._api_key = api_key
+        self.max_results = max(1, min(50, int(max_results)))
+        self.timeout = timeout
+        self._client = client
+        self.source = source
+
+    def _resolve_key(self) -> str:
+        import os
+
+        if self._api_key is not None:
+            return self._api_key.strip()
+        return os.environ.get("YOUTUBE_API_KEY", "").strip()
+
+    def fetch(self) -> List[Video]:
+        import httpx
+
+        key = self._resolve_key()
+        if not key:
+            raise RuntimeError("YOUTUBE_API_KEY not configured")
+        client = self._client or httpx.Client(timeout=self.timeout, follow_redirects=True)
+        try:
+            resp = client.get(
+                self.API_URL,
+                params={
+                    "part": "snippet,contentDetails",
+                    "playlistId": self.playlist_id,
+                    "maxResults": self.max_results,
+                    "key": key,
+                },
+                headers={"Cache-Control": "no-cache", "Accept": "application/json"},
             )
-            for name, cid in channels
-        ]
+            resp.raise_for_status()
+            return parse_playlist_items(resp.json(), source=self.source)
+        finally:
+            if self._client is None:
+                client.close()
+
+
+class ApiWithRssFallbackSource(VideoFetcher):
+    """Fetch via YouTube Data API v3 first for minimal cache lag, falling back to RSS on any error."""
+
+    def __init__(
+        self,
+        channel_id: str,
+        source: str = "atletico",
+        timeout: float = 15.0,
+        api_key: str | None = None,
+        max_results: int = 25,
+    ):
+        self.api_source = YouTubePlaylistApiSource(
+            channel_id=channel_id,
+            api_key=api_key,
+            max_results=max_results,
+            timeout=min(timeout, 10.0),
+            source=source,
+        )
+        self.rss_source = RssFeedSource(
+            feed_url=f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}",
+            timeout=timeout,
+            source=source,
+        )
+
+    def fetch(self) -> List[Video]:
+        if self.api_source._resolve_key():
+            try:
+                videos = self.api_source.fetch()
+                if videos:
+                    return videos
+            except Exception:
+                pass
+        return self.rss_source.fetch()
+
+
+class MultiRssFeedSource(VideoFetcher):
+    def __init__(
+        self,
+        channels=DEFAULT_CHANNELS,
+        timeout: float = 15.0,
+        prefer_api: bool = True,
+        api_key: str | None = None,
+        max_results: int = 25,
+    ):
+        if prefer_api:
+            self.sources: List[VideoFetcher] = [
+                ApiWithRssFallbackSource(
+                    channel_id=cid,
+                    source=name,
+                    timeout=timeout,
+                    api_key=api_key,
+                    max_results=max_results,
+                )
+                for name, cid in channels
+            ]
+        else:
+            self.sources = [
+                RssFeedSource(
+                    feed_url=f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}",
+                    timeout=timeout,
+                    source=name,
+                )
+                for name, cid in channels
+            ]
 
     def fetch(self) -> List[Video]:
         videos: List[Video] = []
