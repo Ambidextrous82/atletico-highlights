@@ -148,6 +148,18 @@ def test_pinch_zoom_disabled_and_channel_priority():
     assert "key: 'official', label: '공식', cls: 'badge-channel--official', priority: 4" in js
 
 
+def test_hide_score_toggle_present():
+    html = _read("index.html")
+    css = _read("styles.css")
+    js = _read("app.js")
+    assert 'id="score-hide-toggle"' in html
+    assert "스코어 숨기기" in html
+    assert 'html[data-hide-score="true"] .badge-score' in css
+    assert "maskTitleScore" in js
+    assert "data-hide-score" in js
+    assert "data-raw-title" in js
+
+
 
 
 
