@@ -182,3 +182,36 @@ def test_sync_drops_detected_youtube_shorts(tmp_path, monkeypatch):
     added_ids = [h["video_id"] for h in res["added"]]
     assert added_ids == ["REAL001"]
 
+
+def test_detect_youtube_shorts_reuses_single_client(monkeypatch):
+    import httpx
+    import fetcher
+
+    created = []
+    seen_urls = []
+
+    class FakeResp:
+        def __init__(self, status_code):
+            self.status_code = status_code
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            created.append(kwargs)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+        def head(self, url):
+            seen_urls.append(url)
+            return FakeResp(200 if url.endswith("/SHORT99") else 303)
+
+    monkeypatch.setattr(httpx, "Client", FakeClient)
+    result = fetcher.detect_youtube_shorts(["SHORT99", "NORM001", "SHORT99"])
+    assert result == {"SHORT99"}
+    assert len(created) == 1
+    assert len(seen_urls) == 2
+
+
