@@ -79,3 +79,54 @@ def test_api_with_rss_fallback_uses_api_first_and_falls_back_on_error(monkeypatc
 
     monkeypatch.setattr(src.api_source, "fetch", boom)
     assert src.fetch() == [rss_vid]
+
+
+def test_multi_rss_feed_source_shares_single_client(monkeypatch):
+    import httpx
+
+    created_clients = []
+    seen_clients = set()
+
+    class FakeResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "items": [
+                    {
+                        "snippet": {
+                            "title": "Test Highlight",
+                            "publishedAt": "2026-12-13T18:00:00Z",
+                            "resourceId": {"videoId": "VID01"},
+                        },
+                        "contentDetails": {
+                            "videoId": "VID01",
+                            "videoPublishedAt": "2026-12-13T18:00:00Z",
+                        },
+                    }
+                ]
+            }
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            created_clients.append(self)
+
+        def get(self, *args, **kwargs):
+            seen_clients.add(id(self))
+            return FakeResp()
+
+        def close(self):
+            return None
+
+    monkeypatch.setattr(httpx, "Client", FakeClient)
+    multi = fetcher.MultiRssFeedSource(
+        channels=(("atletico", "UC1"), ("coupang", "UC2"), ("spotv", "UC3")),
+        api_key="test-key",
+    )
+    videos = multi.fetch()
+    assert len(videos) == 3
+    assert len(created_clients) == 1
+    assert len(seen_clients) == 1
+    assert multi.sources[0].api_source._client is None
+

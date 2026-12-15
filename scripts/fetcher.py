@@ -342,17 +342,21 @@ class ApiWithRssFallbackSource(VideoFetcher):
         timeout: float = 15.0,
         api_key: str | None = None,
         max_results: int = 25,
+        client=None,
     ):
+        self._client = client
         self.api_source = YouTubePlaylistApiSource(
             channel_id=channel_id,
             api_key=api_key,
             max_results=max_results,
             timeout=min(timeout, 10.0),
+            client=client,
             source=source,
         )
         self.rss_source = RssFeedSource(
             feed_url=f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}",
             timeout=timeout,
+            client=client,
             source=source,
         )
 
@@ -375,7 +379,10 @@ class MultiRssFeedSource(VideoFetcher):
         prefer_api: bool = True,
         api_key: str | None = None,
         max_results: int = 25,
+        client=None,
     ):
+        self.timeout = timeout
+        self._client = client
         if prefer_api:
             self.sources: List[VideoFetcher] = [
                 ApiWithRssFallbackSource(
@@ -384,6 +391,7 @@ class MultiRssFeedSource(VideoFetcher):
                     timeout=timeout,
                     api_key=api_key,
                     max_results=max_results,
+                    client=client,
                 )
                 for name, cid in channels
             ]
@@ -392,18 +400,39 @@ class MultiRssFeedSource(VideoFetcher):
                 RssFeedSource(
                     feed_url=f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}",
                     timeout=timeout,
+                    client=client,
                     source=name,
                 )
                 for name, cid in channels
             ]
 
+    def _set_sources_client(self, client) -> None:
+        for src in self.sources:
+            if isinstance(src, ApiWithRssFallbackSource):
+                src._client = client
+                src.api_source._client = client
+                src.rss_source._client = client
+            elif isinstance(src, RssFeedSource):
+                src._client = client
+
     def fetch(self) -> List[Video]:
+        import httpx
+
         videos: List[Video] = []
-        with ThreadPoolExecutor(max_workers=max(1, len(self.sources))) as executor:
-            future_to_src = {executor.submit(src.fetch): src for src in self.sources}
-            for future in as_completed(future_to_src):
-                try:
-                    videos.extend(future.result())
-                except Exception:
-                    pass
-        return videos
+        owns_client = self._client is None
+        client = self._client or httpx.Client(timeout=self.timeout, follow_redirects=True)
+        if owns_client:
+            self._set_sources_client(client)
+        try:
+            with ThreadPoolExecutor(max_workers=max(1, len(self.sources))) as executor:
+                future_to_src = {executor.submit(src.fetch): src for src in self.sources}
+                for future in as_completed(future_to_src):
+                    try:
+                        videos.extend(future.result())
+                    except Exception:
+                        pass
+            return videos
+        finally:
+            if owns_client:
+                self._set_sources_client(None)
+                client.close()

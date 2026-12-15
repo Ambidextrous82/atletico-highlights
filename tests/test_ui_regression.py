@@ -158,6 +158,7 @@ def test_hide_score_toggle_present():
     assert "maskTitleScore" in js
     assert "data-hide-score" in js
     assert "data-raw-title" in js
+    assert "(?<!" not in js and "(?<=" not in js
 
 
 
