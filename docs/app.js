@@ -70,7 +70,8 @@
     // Strip goalscorer segment (e.g. "| ⚽ Copete (OG) & Grimaldo")
     t = t.replace(/\s*[\|｜]\s*⚽[^\|｜]*(?=[\|｜]|$)/g, ' ');
     // Replace match scores (0-12) with "vs" without touching seasons like 26/27 or 25-26
-    t = t.replace(/(?<!\d)(?:[0-9]|1[0-2])\s*-\s*(?:[0-9]|1[0-2])(?!\d)/g, 'vs');
+    // Use ES3-safe capture instead of ES2018 lookbehind for iOS <=16.3 Safari compatibility.
+    t = t.replace(/(^|[^\d])(?:[0-9]|1[0-2])\s*-\s*(?:[0-9]|1[0-2])(?!\d)/g, '$1vs');
     return t.replace(/\s+/g, ' ').trim();
   }
 
@@ -191,7 +192,7 @@
     t = t.replace(/^(?:\s*\[[^\]]+\]\s*)+/, '').trim();
     t = t.replace(/^\s*(?:Round\s*\d+|\d+R|MD\d+|J\d+)\s+/i, '').trim();
     t = t.replace(/⚽.*$/, '').trim();
-    t = t.replace(/(?<!\d)\d{1,2}\s*-\s*\d{1,2}(?!\d)/g, ' vs ');
+    t = t.replace(/(^|[^\d])\d{1,2}\s*-\s*\d{1,2}(?!\d)/g, '$1 vs ');
     for (var i = 0; i < 4; i += 1) {
       var next = t.replace(
         /\s*(?:\d+\s*(?:분|-?Minute)\s*(?:하이라이트|Highlights?)|하이라이트|Highlights?|주요\s*장면|Resumen|이강인|Lee\s+Kang-?in|Juli[aá]n\s+[AÁ]lvarez|Lamine\s+Yamal)\s*$/i,
