@@ -2,8 +2,8 @@
   "meta": {
     "channel_id": "UCuzKFwdh7z2GHcIOX_tXgxA",
     "initialized_at": "2026-11-03T00:00:00Z",
-    "last_checked_at": "2026-12-16T22:09:52Z",
-    "elapsed_ms": 2219,
+    "last_checked_at": "2026-12-16T23:25:46Z",
+    "elapsed_ms": 2641,
     "upcoming_kickoffs": [
       "2026-12-20T15:15:00Z",
       "2027-01-02T13:00:00Z",
@@ -18,6 +18,34 @@
     ]
   },
   "highlights": [
+    {
+      "video_id": "KDE63UlI0Og",
+      "title": "[코파 델 레이] 아로사 vs AT. 마드리드 이강인 주요장면",
+      "url": "https://www.youtube.com/watch?v=KDE63UlI0Og",
+      "thumbnail_url": "https://i.ytimg.com/vi/KDE63UlI0Og/maxresdefault.jpg",
+      "competition": "Copa del Rey",
+      "score_badge": "0-5",
+      "duration": "7:19",
+      "published_at": "2026-12-16T23:21:33Z",
+      "match_id": "espn:401938081",
+      "kickoff_at": "2026-12-16T20:00:00Z",
+      "score_source": "espn",
+      "match_label": "Arosa vs 아틀레티코 마드리드"
+    },
+    {
+      "video_id": "HdgBGm2nEik",
+      "title": "[코파 델 레이] 아로사 vs AT. 마드리드 2분 하이라이트",
+      "url": "https://www.youtube.com/watch?v=HdgBGm2nEik",
+      "thumbnail_url": "https://i.ytimg.com/vi/HdgBGm2nEik/maxresdefault.jpg",
+      "competition": "Copa del Rey",
+      "score_badge": "0-5",
+      "duration": "2:57",
+      "published_at": "2026-12-16T23:20:40Z",
+      "match_id": "espn:401938081",
+      "kickoff_at": "2026-12-16T20:00:00Z",
+      "score_source": "espn",
+      "match_label": "Arosa vs 아틀레티코 마드리드"
+    },
     {
       "video_id": "maSaUo9JiEc",
       "title": "Atlético de Madrid 2-2 Valencia | ⚽ Copete (OG) & Grimaldo | HIGHLIGHTS - 26/27 LaLiga, MD16",
