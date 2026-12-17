@@ -271,7 +271,7 @@ html[data-hide-score="true"] .badge-score { display: none; }
 .badge-comp svg { width: 14px; height: 14px; flex-shrink: 0; }
 .badge-comp--laliga { background: #FF4B44; }
 .badge-comp--ucl { background: #000B4F; border: 1px solid #3B4CCA; }
-.badge-comp--copa { background: #1B2440; color: #F5D061; border: 1px solid rgba(245, 208, 97, .35); }
+.badge-comp--copa { background: linear-gradient(135deg, #A50026 0%, #7A001C 100%); color: #FFFFFF; border: 1px solid rgba(229, 182, 108, .65); }
 .badge-comp--uel { background: #1A1A1A; color: #FF6B00; border: 1px solid rgba(255, 107, 0, .4); }
 .badge-comp--default { background: #272E61; border: 1px solid rgba(255, 255, 255, .25); }
 

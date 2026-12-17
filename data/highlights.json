@@ -2,8 +2,8 @@
   "meta": {
     "channel_id": "UCuzKFwdh7z2GHcIOX_tXgxA",
     "initialized_at": "2026-11-03T00:00:00Z",
-    "last_checked_at": "2026-12-17T06:52:51Z",
-    "elapsed_ms": 1492,
+    "last_checked_at": "2026-12-17T07:30:41Z",
+    "elapsed_ms": 871,
     "upcoming_kickoffs": [
       "2026-12-20T15:15:00Z",
       "2027-01-02T13:00:00Z",
@@ -30,7 +30,7 @@
       "match_id": "espn:401938081",
       "kickoff_at": "2026-12-16T20:00:00Z",
       "score_source": "espn",
-      "match_label": "Arosa vs 아틀레티코 마드리드"
+      "match_label": "아로사 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "KDE63UlI0Og",
@@ -44,7 +44,7 @@
       "match_id": "espn:401938081",
       "kickoff_at": "2026-12-16T20:00:00Z",
       "score_source": "espn",
-      "match_label": "Arosa vs 아틀레티코 마드리드"
+      "match_label": "아로사 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "HdgBGm2nEik",
@@ -58,7 +58,7 @@
       "match_id": "espn:401938081",
       "kickoff_at": "2026-12-16T20:00:00Z",
       "score_source": "espn",
-      "match_label": "Arosa vs 아틀레티코 마드리드"
+      "match_label": "아로사 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "maSaUo9JiEc",
