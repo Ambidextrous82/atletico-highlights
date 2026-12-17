@@ -157,6 +157,14 @@
       span.appendChild(document.createTextNode('UCL'));
     } else if (upper.indexOf('COPA') !== -1) {
       span.className = 'badge-comp badge-comp--copa';
+      var s3 = svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+      s3.appendChild(svgEl('path', { d: 'M6.5 6.8L8.3 3.2L10.8 5.1L12 2.4L13.2 5.1L15.7 3.2L17.5 6.8Z', fill: '#F2C97D' }));
+      s3.appendChild(svgEl('path', { d: 'M4.5 8.2H8.4V10.1H6.6C6.9 14.1 9.2 16.5 11.7 17.5C8.1 17.7 5.2 14.5 4.5 8.2Z', fill: '#F2C97D' }));
+      s3.appendChild(svgEl('path', { d: 'M19.5 8.2H15.6V10.1H17.4C17.1 14.1 14.8 16.5 12.3 17.5C15.9 17.7 18.8 14.5 19.5 8.2Z', fill: '#FFFFFF', opacity: '0.92' }));
+      s3.appendChild(svgEl('path', { d: 'M8.9 8.6H12.1V15.4C10.4 16.5 9.2 16.2 8.9 14.3V8.6Z', fill: '#FFFFFF' }));
+      s3.appendChild(svgEl('path', { d: 'M12.6 8.6H15.2C15.1 13.7 13.4 17.3 9.4 18.8C11.4 16.4 12.4 13.1 12.6 8.6Z', fill: '#F2C97D' }));
+      s3.appendChild(svgEl('path', { d: 'M8.8 19.1C11.4 19.1 14.2 17.3 15.6 13.6C15.8 18.4 13.6 21.3 10.6 21.3C9.6 21.3 8.9 20.5 8.8 19.1Z', fill: '#FFFFFF' }));
+      span.appendChild(s3);
       span.appendChild(document.createTextNode('COPA'));
     } else if (upper.indexOf('EUROPA') !== -1 || upper === 'UEL') {
       span.className = 'badge-comp badge-comp--uel';
