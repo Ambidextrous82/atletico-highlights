@@ -2,8 +2,8 @@
   "meta": {
     "channel_id": "UCuzKFwdh7z2GHcIOX_tXgxA",
     "initialized_at": "2026-11-03T00:00:00Z",
-    "last_checked_at": "2026-12-16T23:53:17Z",
-    "elapsed_ms": 2730,
+    "last_checked_at": "2026-12-17T00:49:39Z",
+    "elapsed_ms": 1598,
     "upcoming_kickoffs": [
       "2026-12-20T15:15:00Z",
       "2027-01-02T13:00:00Z",
@@ -26,7 +26,11 @@
       "competition": "Copa del Rey",
       "score_badge": "0-5",
       "duration": "4:23",
-      "published_at": "2026-12-16T23:52:22Z"
+      "published_at": "2026-12-16T23:52:22Z",
+      "match_id": "espn:401938081",
+      "kickoff_at": "2026-12-16T20:00:00Z",
+      "score_source": "espn",
+      "match_label": "Arosa vs 아틀레티코 마드리드"
     },
     {
       "video_id": "KDE63UlI0Og",
