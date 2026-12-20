@@ -2,8 +2,8 @@
   "meta": {
     "channel_id": "UCuzKFwdh7z2GHcIOX_tXgxA",
     "initialized_at": "2026-11-03T00:00:00Z",
-    "last_checked_at": "2026-12-20T22:00:47Z",
-    "elapsed_ms": 601,
+    "last_checked_at": "2026-12-20T22:12:20Z",
+    "elapsed_ms": 3179,
     "upcoming_kickoffs": [
       "2027-01-02T13:00:00Z",
       "2027-01-06T20:00:00Z",
@@ -26,7 +26,11 @@
       "competition": "LaLiga",
       "score_badge": "0-2",
       "duration": "2:59",
-      "published_at": "2026-12-20T21:52:25Z"
+      "published_at": "2026-12-20T21:52:25Z",
+      "match_id": "espn:401882764",
+      "kickoff_at": "2026-12-20T15:15:00Z",
+      "score_source": "espn",
+      "match_label": "셀타 비고 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "POiQX20MZzM",
@@ -37,7 +41,10 @@
       "score_badge": "0-2",
       "duration": "2:56",
       "published_at": "2026-12-20T21:00:01Z",
-      "score_source": "donor"
+      "score_source": "espn",
+      "match_id": "espn:401882764",
+      "kickoff_at": "2026-12-20T15:15:00Z",
+      "match_label": "셀타 비고 vs 아틀레티코 마드리드"
     },
     {
       "video_id": "_dJPjHHiXKo",
