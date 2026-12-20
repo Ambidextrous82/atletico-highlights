@@ -2,8 +2,8 @@
   "meta": {
     "channel_id": "UCuzKFwdh7z2GHcIOX_tXgxA",
     "initialized_at": "2026-11-03T00:00:00Z",
-    "last_checked_at": "2026-12-20T21:15:30Z",
-    "elapsed_ms": 2052,
+    "last_checked_at": "2026-12-20T22:00:43Z",
+    "elapsed_ms": 1316,
     "upcoming_kickoffs": [
       "2027-01-02T13:00:00Z",
       "2027-01-06T20:00:00Z",
@@ -19,14 +19,25 @@
   },
   "highlights": [
     {
+      "video_id": "hdY5MoodXn8",
+      "title": "Celta 0-2 Atlético de Madrid | ⚽ Llorente & Hancko | HIGHLIGHTS - 26/27 LaLiga, MD17",
+      "url": "https://www.youtube.com/watch?v=hdY5MoodXn8",
+      "thumbnail_url": "https://i.ytimg.com/vi/hdY5MoodXn8/maxresdefault.jpg",
+      "competition": "LaLiga",
+      "score_badge": "0-2",
+      "duration": "2:59",
+      "published_at": "2026-12-20T21:52:25Z"
+    },
+    {
       "video_id": "POiQX20MZzM",
       "title": "[라리가] 17R 셀타 비고 vs AT. 마드리드 2분 하이라이트",
       "url": "https://www.youtube.com/watch?v=POiQX20MZzM",
       "thumbnail_url": "https://i.ytimg.com/vi/POiQX20MZzM/maxresdefault.jpg",
       "competition": "LaLiga",
-      "score_badge": null,
+      "score_badge": "0-2",
       "duration": "2:56",
-      "published_at": "2026-12-20T21:00:01Z"
+      "published_at": "2026-12-20T21:00:01Z",
+      "score_source": "donor"
     },
     {
       "video_id": "_dJPjHHiXKo",
