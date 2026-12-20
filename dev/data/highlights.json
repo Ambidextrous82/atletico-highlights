@@ -2,10 +2,9 @@
   "meta": {
     "channel_id": "UCuzKFwdh7z2GHcIOX_tXgxA",
     "initialized_at": "2026-11-03T00:00:00Z",
-    "last_checked_at": "2026-12-20T15:00:17Z",
-    "elapsed_ms": 565,
+    "last_checked_at": "2026-12-20T21:15:34Z",
+    "elapsed_ms": 595,
     "upcoming_kickoffs": [
-      "2026-12-20T15:15:00Z",
       "2027-01-02T13:00:00Z",
       "2027-01-06T20:00:00Z",
       "2027-01-09T13:00:00Z",
@@ -14,10 +13,21 @@
       "2027-01-24T20:00:00Z",
       "2027-01-27T20:00:00Z",
       "2027-01-31T20:00:00Z",
-      "2027-02-02T19:00:00Z"
+      "2027-02-02T19:00:00Z",
+      "2027-02-14T20:00:00Z"
     ]
   },
   "highlights": [
+    {
+      "video_id": "POiQX20MZzM",
+      "title": "[라리가] 17R 셀타 비고 vs AT. 마드리드 2분 하이라이트",
+      "url": "https://www.youtube.com/watch?v=POiQX20MZzM",
+      "thumbnail_url": "https://i.ytimg.com/vi/POiQX20MZzM/maxresdefault.jpg",
+      "competition": "LaLiga",
+      "score_badge": null,
+      "duration": "2:56",
+      "published_at": "2026-12-20T21:00:01Z"
+    },
     {
       "video_id": "_dJPjHHiXKo",
       "title": "Arosa 0-5 Atlético de Madrid | ⚽ ARNAU ORTIZ'S POKER & Romero | HIGHLIGHTS, 2026/27 King's Cup",
