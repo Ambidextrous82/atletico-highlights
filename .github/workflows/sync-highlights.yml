@@ -92,12 +92,3 @@ jobs:
           else
             echo "Web Push secrets not configured or no added file; skipping push."
           fi
-
-      - name: Deploy fallback to GitHub Pages (main)
-        if: steps.commit.outputs.changed == 'true' && matrix.branch == 'main'
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./docs
-          keep_files: true
-
