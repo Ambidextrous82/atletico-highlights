@@ -18,7 +18,9 @@ from typing import Optional
 EXCLUDE_TITLE_RE = re.compile(
     r"(?:#shorts|\bshorts\b|쇼츠|숏폼"
     r"|\b(?:training|entrenamiento|press|interview|entrevista|directo|live"
-    r"|preview|previa|vlog|femenino|madrileño|legends|juvenil|youth(?:\s*league)?)\b"
+    r"|preview|previa|vlog|femenino|madrileño|legends|juvenil|youth(?:\s*league)?"
+    r"|ad|ads|advert|advertising|anuncio|commercial|promo|promoci[oó]n"
+    r"|spot|christmas|navidad|campaign|campa[ñn]a|trailer|tr[aá]iler|teaser)\b"
     r"|유스\s*리그"
     r"|\brueda\s+de\s+prensa\b"
     r"|\bliga\s*f\b"

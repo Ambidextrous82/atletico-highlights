@@ -43,7 +43,14 @@ def test_highlights_pass(title):
         "Eibar 1-3 Atlético de Madrid Femenino | HIGHLIGHTS - Liga F, MD12",
         "Ibiza 3-0 Atlético Madrileño | HIGHLIGHTS, 26/27 1ªRFEF - MD14",
         "Club América 1-3 Atlético de Madrid Legends | HIGHLIGHTS",
-    "[26/27 UEFA 유스리그] PSV vs AT 마드리드 하이라이트｜SPOTV FOOTBALL",
+        "[26/27 UEFA 유스리그] PSV vs AT 마드리드 하이라이트｜SPOTV FOOTBALL",
+        "Atlético de Madrid 2026 Christmas Ad | 'Desmond 5-0' ❤️🤍",
+        "Anuncio de Navidad 2026 | Atlético de Madrid 2-0",
+        "Atlético de Madrid Official Promo 2026 | 3-1",
+        "New Kit Commercial: Atlético de Madrid vs 2026",
+        "Spot TV Atlético de Madrid | 1-0",
+        "Season Campaign Trailer | Atlético de Madrid 4-0",
+        "Matchday Teaser | Atlético de Madrid 2-1",
     ],
 )
 def test_non_highlights_blocked(title):
